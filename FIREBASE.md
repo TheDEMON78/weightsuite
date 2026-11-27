@@ -65,7 +65,7 @@ Au premier lancement, l'application affiche un écran « Configuration Firebase 
 puis créez votre compte. À faire une fois sur chaque appareil.
 
 ### B. L'intégrer aux builds automatiques (recommandé ensuite)
-Sur GitHub : dépôt → **Settings** → **Secrets and variables** → **Actions** → onglet **Variables** →
+Sur GitHub : dépôt → **Settings** → **Secrets and variables** → **Actions** → onglet **Variables** (ou **Secrets**, les deux fonctionnent) →
 **New repository variable**, et créez :
 
 | Nom | Valeur |
