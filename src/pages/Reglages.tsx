@@ -5,6 +5,9 @@ import { importerOds, type ResultatImport } from '../lib/odsImport';
 import type { Repo } from '../lib/repo';
 import { objectifsDepuisTaille, type Profil } from '../lib/types';
 import type { Donnees } from '../lib/useDonnees';
+import { appliquerTheme, lireTheme, type Theme } from '../lib/theme';
+import { IcAuto, IcCroix, IcExporter, IcImporter, IcLune, IcSoleil, IcSortie } from '../components/Icones';
+import { toast } from '../components/Toast';
 
 interface Props {
   d: Donnees;
@@ -23,6 +26,11 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
   const [imp, setImp] = useState<ResultatImport | null>(null);
   const [etat, setEtat] = useState('');
   const fichier = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState<Theme>(lireTheme());
+  const choisirTheme = (t: Theme) => {
+    setTheme(t);
+    appliquerTheme(t);
+  };
 
   useEffect(() => {
     if (!modifie) setP(d.profil);
@@ -36,7 +44,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
   const enregistrer = async () => {
     await repo.ecrireProfil(p);
     setModifie(false);
-    setEtat('Réglages enregistrés ✓');
+    toast('Réglages enregistrés');
   };
 
   const lireFichier = async (f: File) => {
@@ -55,12 +63,22 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
     setEtat('Import en cours…');
     await repo.ecrireLot('mesures', imp.mesures);
     await repo.ecrireLot('journal', imp.journees);
-    setEtat(`${imp.mesures.length} mesures et ${imp.journees.length} journées importées ✓`);
+    setEtat('');
+    toast(`${imp.mesures.length} mesures et ${imp.journees.length} journées importées`);
     setImp(null);
   };
 
   return (
     <div className="page">
+      <div className="carte formulaire">
+        <h2>Apparence</h2>
+        <div className="segments large" role="radiogroup" aria-label="Thème">
+          {([['auto', 'Automatique', <IcAuto key="a" width={16} height={16} />], ['clair', 'Clair', <IcSoleil key="c" width={16} height={16} />], ['sombre', 'Sombre', <IcLune key="s" width={16} height={16} />]] as const).map(([t, l, i]) => (
+            <button key={t} role="radio" aria-checked={theme === t} className={theme === t ? 'actif' : ''} onClick={() => choisirTheme(t)}>{i} {l}</button>
+          ))}
+        </div>
+      </div>
+
       <div className="carte formulaire">
         <h2>Profil</h2>
         <div className="grille-champs">
@@ -94,7 +112,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
             <input value={o.label} onChange={(e) => maj({ objectifs: p.objectifs.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
             <input className="court" inputMode="decimal" value={num(o.poids)} onChange={(e) => maj({ objectifs: p.objectifs.map((x, j) => (j === i ? { ...x, poids: parseNombre(e.target.value) ?? 0 } : x)) })} />
             <span className="muted">kg</span>
-            <button className="btn-icone" onClick={() => maj({ objectifs: p.objectifs.filter((_, j) => j !== i) })}>✕</button>
+            <button className="btn-icone" onClick={() => maj({ objectifs: p.objectifs.filter((_, j) => j !== i) })}><IcCroix width={16} height={16} /></button>
           </div>
         ))}
         <button className="btn petit secondaire" onClick={() => maj({ objectifs: [...p.objectifs, { id: nouvelId(), label: 'Nouvel objectif', poids: 90 }] })}>+ Objectif</button>
@@ -106,7 +124,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
           <div className="ligne-liste" key={a.id}>
             <input type="color" value={a.couleur} onChange={(e) => maj({ activites: p.activites.map((x, j) => (j === i ? { ...x, couleur: e.target.value } : x)) })} />
             <input value={a.label} onChange={(e) => maj({ activites: p.activites.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
-            <button className="btn-icone" onClick={() => confirm(`Retirer « ${a.label} » ? (les minutes déjà saisies sont conservées)`) && maj({ activites: p.activites.filter((_, j) => j !== i) })}>✕</button>
+            <button className="btn-icone" onClick={() => confirm(`Retirer « ${a.label} » ? (les minutes déjà saisies sont conservées)`) && maj({ activites: p.activites.filter((_, j) => j !== i) })}><IcCroix width={16} height={16} /></button>
           </div>
         ))}
         <button className="btn petit secondaire" onClick={() => maj({ activites: [...p.activites, { id: nouvelId(), label: 'Natation', couleur: '#4aa3a2' }] })}>+ Activité</button>
@@ -117,7 +135,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
         {p.repas.map((r, i) => (
           <div className="ligne-liste" key={r.id}>
             <input value={r.label} onChange={(e) => maj({ repas: p.repas.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
-            <button className="btn-icone" onClick={() => maj({ repas: p.repas.filter((_, j) => j !== i) })}>✕</button>
+            <button className="btn-icone" onClick={() => maj({ repas: p.repas.filter((_, j) => j !== i) })}><IcCroix width={16} height={16} /></button>
           </div>
         ))}
         <button className="btn petit secondaire" onClick={() => maj({ repas: [...p.repas, { id: nouvelId(), label: 'Collation (soir)' }] })}>+ Repas</button>
@@ -138,9 +156,9 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
         <p className="muted">Importez votre classeur LibreOffice (.ods) « Mesures + courbe » / « Menus + sport ». Les jours déjà présents sont remplacés.</p>
         <input ref={fichier} type="file" accept=".ods,application/vnd.oasis.opendocument.spreadsheet" hidden onChange={(e) => e.target.files?.[0] && lireFichier(e.target.files[0])} />
         <div className="actions gauche">
-          <button className="btn secondaire" onClick={() => fichier.current?.click()}>Importer un fichier .ods</button>
-          <button className="btn secondaire" onClick={() => telecharger('mesures.csv', csvMesures(d.mesures, d.profil))}>Exporter les mesures (CSV)</button>
-          <button className="btn secondaire" onClick={() => telecharger('menus-sport.csv', csvJournal(d.journees, d.profil))}>Exporter le journal (CSV)</button>
+          <button className="btn secondaire" onClick={() => fichier.current?.click()}><IcImporter width={16} height={16} /> Importer un fichier .ods</button>
+          <button className="btn secondaire" onClick={() => telecharger('mesures.csv', csvMesures(d.mesures, d.profil))}><IcExporter width={16} height={16} /> Exporter les mesures (CSV)</button>
+          <button className="btn secondaire" onClick={() => telecharger('menus-sport.csv', csvJournal(d.journees, d.profil))}><IcExporter width={16} height={16} /> Exporter le journal (CSV)</button>
         </div>
         {imp && (
           <div className="encart">
@@ -163,11 +181,12 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
           <p>Mode local : les données restent sur cet appareil uniquement.</p>
         )}
         <div className="actions gauche">
-          {deconnecter && <button className="btn secondaire" onClick={deconnecter}>Se déconnecter</button>}
+          {deconnecter && <button className="btn secondaire" onClick={deconnecter}><IcSortie width={16} height={16} /> {compte ? 'Se déconnecter' : 'Quitter le mode local'}</button>}
           <button className="btn secondaire" onClick={changerConfig}>Configuration Firebase</button>
         </div>
-        <p className="muted petit-texte">WeightSuite {version}</p>
       </div>
+
+      <p className="credit">WeightSuite {version} · © {new Date().getFullYear()} BloopStudio</p>
     </div>
   );
 }

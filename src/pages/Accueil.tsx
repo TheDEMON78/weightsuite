@@ -58,6 +58,7 @@ export function ConfigFirebase({ annuler, modeLocal }: { annuler?: () => void; m
           <button className="btn lien" onClick={modeLocal}>Utiliser sans compte (données sur cet appareil uniquement)</button>
         </div>
       </div>
+      <p className="credit">par BloopStudio</p>
     </div>
   );
 }
@@ -101,6 +102,7 @@ export function Connexion({ auth, configurer, modeLocal }: { auth: Auth; configu
         <img src="./icon.svg" alt="" className="logo" />
         <h1>WeightSuite</h1>
         <p className="muted">Suivi du poids, des menus et du sport — synchronisé entre vos appareils.</p>
+        <div className="separateur" />
         <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Mot de passe<input type="password" autoComplete={creation ? 'new-password' : 'current-password'} required minLength={6} value={mdp} onChange={(e) => setMdp(e.target.value)} /></label>
         {erreur && <p className="erreur">{erreur}</p>}
@@ -114,6 +116,7 @@ export function Connexion({ auth, configurer, modeLocal }: { auth: Auth; configu
         <button type="button" className="btn lien" onClick={configurer}>Configuration Firebase</button>
         <button type="button" className="btn lien" onClick={modeLocal}>Utiliser sans compte</button>
       </form>
+      <p className="credit">par BloopStudio</p>
     </div>
   );
 }

@@ -6,6 +6,8 @@ import type { Repo } from '../lib/repo';
 import type { Mesure } from '../lib/types';
 import type { Donnees } from '../lib/useDonnees';
 import { GraphiquePoids } from '../components/Graphiques';
+import { IcCible, IcCoche, IcCroix } from '../components/Icones';
+import { toast } from '../components/Toast';
 
 const vide = () => ({ date: today(), masse: '', tour: '', remarque: '' });
 
@@ -32,6 +34,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
     if (m.masse === undefined && m.tourTaille === undefined && !m.remarque) return;
     if (edition && edition !== f.date) await repo.supprimer('mesures', edition);
     await repo.ecrire('mesures', m);
+    toast(edition ? 'Mesure modifiée' : 'Mesure ajoutée');
     setEdition(null);
     setF(vide());
   };
@@ -83,9 +86,9 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
                 <tr key={m.id} onClick={() => charger(m)}>
                   <td className="nowrap">{fmtCourt(m.date)}</td>
                   <td className="nombre fort">{num(m.masse)}</td>
-                  <td className={`nombre ${tc(m.variationRef)}`}>{signe(m.variationRef)}</td>
-                  <td className={`nombre ${tc(m.variationTraitement)}`}>{signe(m.variationTraitement)}</td>
-                  <td className={`nombre ${tc(m.variationSemaine)}`}>{signe(m.variationSemaine)}</td>
+                  <td className="nombre">{m.variationRef !== undefined && <span className={`pilule ${tc(m.variationRef)}`}>{signe(m.variationRef)}</span>}</td>
+                  <td className="nombre">{m.variationTraitement !== undefined && <span className={`pilule ${tc(m.variationTraitement)}`}>{signe(m.variationTraitement)}</span>}</td>
+                  <td className="nombre">{m.variationSemaine !== undefined && <span className={`pilule ${tc(m.variationSemaine)}`}>{signe(m.variationSemaine)}</span>}</td>
                   <td className="nombre">{num(m.imc)}</td>
                   <td className="nombre">{num(m.tourTaille)}</td>
                   <td className="remarque">{m.remarque}</td>
@@ -97,7 +100,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
                         e.stopPropagation();
                         if (confirm(`Supprimer la mesure du ${fmtCourt(m.date)} ?`)) void repo.supprimer('mesures', m.id);
                       }}
-                    >✕</button>
+                    ><IcCroix width={16} height={16} /></button>
                   </td>
                 </tr>
               ))}
@@ -109,13 +112,15 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
       </div>
 
       <div className="carte">
-        <h2>Objectifs</h2>
+        <h2><IcCible width={18} height={18} className="titre-icone" /> Objectifs</h2>
         <ul className="objectifs">
           {[...d.profil.objectifs].sort((a, b) => b.poids - a.poids).map((o) => {
             const atteint = calc.some((m) => m.masse !== undefined && m.masse < o.poids);
             return (
               <li key={o.id} className={atteint ? 'atteint' : ''}>
-                <span>{atteint ? '✓' : '○'}</span> {o.label} : <b>{num(o.poids)} kg</b>
+                <span className="objectif-puce">{atteint && <IcCoche width={14} height={14} />}</span>
+                <span className="objectif-nom">{o.label}</span>
+                <b>{num(o.poids)} kg</b>
               </li>
             );
           })}

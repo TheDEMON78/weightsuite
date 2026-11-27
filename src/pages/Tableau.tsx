@@ -1,31 +1,60 @@
-import { calculerMesures, resumer, totalActivite } from '../lib/calc';
+import { useState } from 'react';
+import { calculerMesures, categorieImc, resumer, totalActivite } from '../lib/calc';
 import { addDays, fmtCourt, fmtLong, today } from '../lib/dates';
 import { num, signe } from '../lib/format';
 import type { Donnees } from '../lib/useDonnees';
 import { GraphiqueActivite, GraphiquePoids } from '../components/Graphiques';
+import { IcActivite, IcBas, IcCible, IcGoutte, IcHaut, IcPas, IcPlus, IcRepas } from '../components/Icones';
 
-function Stat({ label, valeur, detail, ton }: { label: string; valeur: string; detail?: string; ton?: 'bon' | 'mauvais' }) {
+type Periode = '3m' | '6m' | 'tout';
+
+function Variation({ v, label, detail }: { v?: number; label: string; detail?: string }) {
+  const ton = v === undefined ? '' : v < 0 ? 'bon' : v > 0 ? 'mauvais' : '';
   return (
-    <div className="stat">
-      <div className="stat-label">{label}</div>
-      <div className={`stat-valeur ${ton ?? ''}`}>{valeur || '—'}</div>
-      {detail && <div className="stat-detail">{detail}</div>}
+    <div className="variation">
+      <div className="variation-label">{label}</div>
+      <div className={`variation-valeur ${ton}`}>
+        {v !== undefined && v !== 0 && (v < 0 ? <IcBas width={18} height={18} /> : <IcHaut width={18} height={18} />)}
+        {v === undefined ? '—' : `${signe(v)} kg`}
+      </div>
+      {detail && <div className="variation-detail">{detail}</div>}
     </div>
   );
 }
 
-const ton = (n?: number) => (n === undefined ? undefined : n <= 0 ? 'bon' : 'mauvais');
+function Tuile({ icone, couleur, label, valeur, detail, jauge }: {
+  icone: React.ReactNode; couleur: string; label: string; valeur: string; detail?: string; jauge?: number;
+}) {
+  return (
+    <div className="tuile" style={{ '--c': couleur } as React.CSSProperties}>
+      <div className="tuile-icone">{icone}</div>
+      <div className="tuile-corps">
+        <div className="stat-label">{label}</div>
+        <div className="tuile-valeur">{valeur || '—'}</div>
+        {detail && <div className="stat-detail">{detail}</div>}
+        {jauge !== undefined && <div className="mini-barre"><div style={{ width: `${Math.min(100, jauge * 100)}%` }} /></div>}
+      </div>
+    </div>
+  );
+}
 
 export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'journal') => void }) {
+  const [periode, setPeriode] = useState<Periode>('tout');
   const calc = calculerMesures(d.mesures, d.profil);
   const r = resumer(calc, d.profil);
+  const cat = categorieImc(r.derniere?.imc);
   const depuis = addDays(today(), -6);
-  const semaine = d.journees.filter((j) => j.date >= depuis);
+  const semaine = d.journees.filter((j) => j.date >= depuis && j.date <= today());
   const minutes = semaine.reduce((s, j) => s + totalActivite(j), 0);
   const pas = semaine.filter((j) => j.pas);
   const eau = semaine.filter((j) => j.eau);
+  const pasMoy = pas.length ? pas.reduce((s, j) => s + j.pas!, 0) / pas.length : undefined;
+  const eauMoy = eau.length ? eau.reduce((s, j) => s + j.eau!, 0) / eau.length : undefined;
   const auj = d.journees.find((j) => j.date === today());
-  const recentes = [...d.journees].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const recentes = [...d.journees].filter((j) => j.date <= today()).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const limite = periode === 'tout' ? '' : addDays(today(), periode === '3m' ? -92 : -183);
+  const visibles = calc.filter((m) => m.date >= limite && m.date <= today());
+  const objectifs = [...d.profil.objectifs].sort((a, b) => b.poids - a.poids);
 
   return (
     <div className="page">
@@ -33,76 +62,89 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
 
       {!calc.length && !d.journees.length && (
         <div className="carte vide">
-          <p>Aucune donnée pour l'instant.</p>
-          <p>Ajoutez une pesée, remplissez votre journée, ou importez votre fichier .ods dans <b>Réglages</b>.</p>
+          <div className="vide-icone"><IcCible width={32} height={32} /></div>
+          <h2>Bienvenue dans WeightSuite</h2>
+          <p className="muted">Ajoutez une première pesée, remplissez votre journée, ou importez votre classeur .ods depuis <b>Réglages</b>.</p>
+          <div className="actions centre">
+            <button className="btn" onClick={() => allerA('mesures')}><IcPlus width={18} height={18} /> Pesée</button>
+            <button className="btn secondaire" onClick={() => allerA('journal')}>Ma journée</button>
+          </div>
         </div>
       )}
 
-      <div className="stats">
-        <Stat
-          label="Poids actuel"
-          valeur={r.derniere ? `${num(r.derniere.masse)} kg` : ''}
-          detail={r.derniere ? `le ${fmtCourt(r.derniere.date)} · IMC ${num(r.derniere.imc)}` : undefined}
-        />
-        <Stat
-          label={`Depuis le ${fmtCourt(d.profil.dateReference)}`}
-          valeur={r.derniere?.variationRef !== undefined ? `${signe(r.derniere.variationRef)} kg` : ''}
-          ton={ton(r.derniere?.variationRef)}
-        />
-        <Stat
-          label="Avec le traitement"
-          valeur={r.derniere?.variationTraitement !== undefined ? `${signe(r.derniere.variationTraitement)} kg` : ''}
-          ton={ton(r.derniere?.variationTraitement)}
-          detail={`depuis le ${fmtCourt(d.profil.dateTraitement)}`}
-        />
-        <Stat
-          label="Dernière semaine"
-          valeur={r.derniere?.variationSemaine !== undefined ? `${signe(r.derniere.variationSemaine)} kg` : ''}
-          ton={ton(r.derniere?.variationSemaine)}
-          detail={r.moyenneHebdo !== undefined ? `moyenne récente ${signe(r.moyenneHebdo)} kg/sem.` : undefined}
-        />
-      </div>
+      {r.derniere && (
+        <div className="carte hero">
+          <div className="hero-poids">
+            <div className="stat-label">Poids actuel</div>
+            <div className="hero-valeur">{num(r.derniere.masse)}<span> kg</span></div>
+            <div className="hero-meta">
+              <span>le {fmtCourt(r.derniere.date)}</span>
+              {cat && <span className={`badge niveau-${cat.niveau}`}>IMC {num(r.derniere.imc)} · {cat.label}</span>}
+            </div>
+          </div>
+          <div className="hero-variations">
+            <Variation label={`Depuis le ${fmtCourt(d.profil.dateReference)}`} v={r.derniere.variationRef} />
+            <Variation label="Avec le traitement" v={r.derniere.variationTraitement} detail={`depuis le ${fmtCourt(d.profil.dateTraitement)}`} />
+            <Variation label="Dernière pesée" v={r.derniere.variationSemaine}
+              detail={r.moyenneHebdo !== undefined ? `tendance ${signe(r.moyenneHebdo)} kg/sem.` : undefined} />
+          </div>
+        </div>
+      )}
 
       {r.prochainObjectif && (
         <div className="carte objectif">
           <div className="ligne-entre">
-            <div>
-              <div className="stat-label">Prochain objectif</div>
-              <div className="objectif-titre">{r.prochainObjectif.label} — {num(r.prochainObjectif.poids)} kg</div>
+            <div className="objectif-entete">
+              <div className="tuile-icone petit" style={{ '--c': 'var(--warn)' } as React.CSSProperties}><IcCible /></div>
+              <div>
+                <div className="stat-label">Prochain objectif</div>
+                <div className="objectif-titre">{r.prochainObjectif.label}</div>
+              </div>
             </div>
-            <div className="objectif-reste">encore {num(r.restant)} kg</div>
+            <div className="objectif-reste"><b>{num(r.restant)} kg</b> à perdre pour {num(r.prochainObjectif.poids)} kg</div>
           </div>
           <div className="barre"><div style={{ width: `${Math.round((r.progression ?? 0) * 100)}%` }} /></div>
+          <div className="jalons">
+            {objectifs.map((o) => {
+              const ok = (r.derniere?.masse ?? Infinity) < o.poids;
+              return <span key={o.id} className={ok ? 'jalon ok' : 'jalon'} title={o.label}>{ok ? '✓ ' : ''}{num(o.poids)} kg</span>;
+            })}
+          </div>
         </div>
       )}
 
       <div className="carte">
         <div className="ligne-entre">
           <h2>Courbe de poids</h2>
-          <button className="btn petit" onClick={() => allerA('mesures')}>+ Pesée</button>
+          <div className="groupe-boutons">
+            <div className="segments" role="tablist">
+              {(['3m', '6m', 'tout'] as Periode[]).map((p) => (
+                <button key={p} className={periode === p ? 'actif' : ''} onClick={() => setPeriode(p)}>
+                  {p === '3m' ? '3 mois' : p === '6m' ? '6 mois' : 'Tout'}
+                </button>
+              ))}
+            </div>
+            <button className="btn petit" onClick={() => allerA('mesures')}><IcPlus width={16} height={16} /> Pesée</button>
+          </div>
         </div>
-        {calc.length ? <GraphiquePoids mesures={calc} profil={d.profil} /> : <p className="muted">Pas encore de pesée.</p>}
+        {visibles.length ? <GraphiquePoids mesures={visibles} profil={d.profil} /> : <p className="muted">Pas de pesée sur cette période.</p>}
       </div>
 
-      <div className="stats">
-        <Stat label="Activité (7 jours)" valeur={`${minutes} min`} detail={`${semaine.length} jour(s) renseigné(s)`} />
-        <Stat
-          label="Pas moyens (7 j)"
-          valeur={pas.length ? num(pas.reduce((s, j) => s + j.pas!, 0) / pas.length, 0) : ''}
-          detail={`objectif ${num(d.profil.objectifPas, 0)}`}
-        />
-        <Stat
-          label="Eau moyenne (7 j)"
-          valeur={eau.length ? `${num(eau.reduce((s, j) => s + j.eau!, 0) / eau.length, 2)} L` : ''}
-          detail={`objectif ${num(d.profil.objectifEau, 2)} L`}
-        />
-        <Stat label="Aujourd'hui" valeur={auj ? 'Rempli' : 'À remplir'} detail={auj ? `${totalActivite(auj)} min d'activité` : undefined} />
+      <div className="tuiles">
+        <Tuile icone={<IcActivite />} couleur="var(--accent)" label="Activité · 7 jours" valeur={`${minutes} min`}
+          detail={`${semaine.length} jour(s) renseigné(s)`} />
+        <Tuile icone={<IcPas />} couleur="#3a86c8" label="Pas moyens · 7 jours" valeur={pasMoy !== undefined ? num(pasMoy, 0) : ''}
+          detail={`objectif ${num(d.profil.objectifPas, 0)}`} jauge={pasMoy !== undefined ? pasMoy / d.profil.objectifPas : undefined} />
+        <Tuile icone={<IcGoutte />} couleur="#4aa3c9" label="Eau moyenne · 7 jours" valeur={eauMoy !== undefined ? `${num(eauMoy, 2)} L` : ''}
+          detail={`objectif ${num(d.profil.objectifEau, 2)} L`} jauge={eauMoy !== undefined ? eauMoy / d.profil.objectifEau : undefined} />
+        <Tuile icone={<IcRepas />} couleur="var(--accent-2)" label="Aujourd'hui" valeur={auj ? 'Rempli' : 'À remplir'}
+          detail={auj ? `${totalActivite(auj)} min d'activité` : 'menus et sport du jour'} />
       </div>
 
       <div className="carte">
         <div className="ligne-entre">
-          <h2>Sport et pas (30 derniers jours renseignés)</h2>
-          <button className="btn petit" onClick={() => allerA('journal')}>Ma journée</button>
+          <h2>Sport et pas</h2>
+          <button className="btn petit secondaire" onClick={() => allerA('journal')}>Ma journée</button>
         </div>
         {recentes.length ? <GraphiqueActivite journees={recentes} profil={d.profil} /> : <p className="muted">Pas encore de journée.</p>}
       </div>

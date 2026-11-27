@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "WeightSuite - suivi du poids, des menus et du sport, synchronisé via Firebase",
-  "author": "TheDEMON78",
+  "author": "BloopStudio",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,7 @@
     "dist:linux": "npm run build && electron-builder --linux --publish never"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
     "chart.js": "4.4.6",
     "firebase": "11.0.2",
     "jszip": "3.10.1",
@@ -26,14 +27,14 @@
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.3",
-    "typescript": "5.6.3",
-    "vite": "5.4.11",
     "electron": "33.2.1",
-    "electron-builder": "25.1.8"
+    "electron-builder": "25.1.8",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
   },
   "main": "electron/main.cjs",
   "build": {
-    "appId": "com.thedemon78.weightsuite",
+    "appId": "com.bloopstudio.weightsuite",
     "productName": "WeightSuite",
     "directories": {
       "output": "release",
@@ -82,6 +83,7 @@
         "AppImage"
       ],
       "category": "Utility"
-    }
+    },
+    "copyright": "© 2026 BloopStudio"
   }
 }

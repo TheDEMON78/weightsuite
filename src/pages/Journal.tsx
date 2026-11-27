@@ -6,6 +6,8 @@ import type { Repo } from '../lib/repo';
 import type { Journee } from '../lib/types';
 import type { Donnees } from '../lib/useDonnees';
 import { GraphiqueActivite } from '../components/Graphiques';
+import { IcCopier, IcGauche, IcDroite, IcGoutte, IcPas } from '../components/Icones';
+import { toast } from '../components/Toast';
 
 interface Formulaire {
   repas: Record<string, string>;
@@ -31,7 +33,7 @@ export function Journal({ d, repo }: { d: Donnees; repo: Repo }) {
   const existante = parDate.get(date);
   const [f, setF] = useState<Formulaire>(versFormulaire(existante));
   const [modifie, setModifie] = useState(false);
-  const [message, setMessage] = useState('');
+  const [nbHisto, setNbHisto] = useState(14);
 
   // Recharge le formulaire quand on change de jour, ou quand les données arrivent d'un autre appareil.
   useEffect(() => {
@@ -70,8 +72,7 @@ export function Journal({ d, repo }: { d: Donnees; repo: Repo }) {
     };
     await repo.ecrire('journal', j);
     setModifie(false);
-    setMessage('Journée enregistrée ✓');
-    setTimeout(() => setMessage(''), 2000);
+    toast('Journée enregistrée');
   };
 
   const copierVeille = () => {
@@ -79,65 +80,104 @@ export function Journal({ d, repo }: { d: Donnees; repo: Repo }) {
     const p = precedentes[0];
     if (!p) return;
     changer((x) => ({ ...x, repas: { ...p.repas } }));
-    setMessage(`Repas copiés depuis ${fmtJour(p.date)}`);
-    setTimeout(() => setMessage(''), 2500);
+    toast(`Repas copiés depuis ${fmtJour(p.date)}`);
   };
 
   const recentes = [...d.journees].sort((a, b) => b.date.localeCompare(a.date));
+  const passees = recentes.filter((j) => j.date <= today());
   const total = Object.values(f.activites).reduce((s, v) => s + (parseNombre(v) ?? 0), 0);
+  const eau = parseNombre(f.eau) ?? 0;
+  const ajouterEau = (l: number) => changer((x) => ({ ...x, eau: num(Math.max(0, Math.round((eau + l) * 100) / 100), 2) }));
+  const estAujourdhui = date === today();
 
   return (
     <div className="page">
       <div className="carte navigation-jour">
-        <button className="btn secondaire" onClick={() => allerAu(addDays(date, -1))} aria-label="Jour précédent">‹</button>
+        <button className="btn-rond" onClick={() => allerAu(addDays(date, -1))} aria-label="Jour précédent"><IcGauche /></button>
         <div className="centre">
-          <input type="date" value={date} onChange={(e) => e.target.value && allerAu(e.target.value)} />
-          <div className="muted petit-texte">{fmtLong(date)}{existante ? '' : ' · non renseigné'}</div>
+          <div className="jour-titre">{estAujourdhui ? "Aujourd'hui" : fmtLong(date)}</div>
+          <div className="jour-sous">
+            <input type="date" value={date} onChange={(e) => e.target.value && allerAu(e.target.value)} aria-label="Choisir la date" />
+            <span className={`badge ${existante ? 'niveau-0' : ''}`}>{existante ? 'Renseigné' : 'Vide'}</span>
+            {!estAujourdhui && <button className="btn lien" onClick={() => allerAu(today())}>Revenir à aujourd'hui</button>}
+          </div>
         </div>
-        <button className="btn secondaire" onClick={() => allerAu(addDays(date, 1))} aria-label="Jour suivant">›</button>
+        <button className="btn-rond" onClick={() => allerAu(addDays(date, 1))} aria-label="Jour suivant"><IcDroite /></button>
       </div>
 
       <div className="carte formulaire">
         <div className="ligne-entre">
           <h2>Menus</h2>
-          <button className="btn petit secondaire" onClick={copierVeille}>Copier le jour précédent</button>
+          <button className="btn petit secondaire" onClick={copierVeille}><IcCopier width={16} height={16} /> Copier le jour précédent</button>
         </div>
-        {d.profil.repas.map((r) => (
-          <label key={r.id}>
-            {r.label}
-            <textarea
-              rows={2}
-              value={f.repas[r.id] ?? ''}
-              onChange={(e) => changer((x) => ({ ...x, repas: { ...x.repas, [r.id]: e.target.value } }))}
-            />
-          </label>
-        ))}
-        <label className="court">
-          Eau (litres)
-          <input inputMode="decimal" placeholder="1,75" value={f.eau} onChange={(e) => changer((x) => ({ ...x, eau: e.target.value }))} />
-        </label>
+        <div className="grille-repas">
+          {d.profil.repas.map((r) => (
+            <label key={r.id}>
+              {r.label}
+              <textarea
+                rows={2}
+                value={f.repas[r.id] ?? ''}
+                onChange={(e) => changer((x) => ({ ...x, repas: { ...x.repas, [r.id]: e.target.value } }))}
+              />
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="deux-colonnes">
+        <div className="carte formulaire">
+          <div className="ligne-entre">
+            <h2><IcGoutte width={18} height={18} className="titre-icone eau" /> Eau</h2>
+            <span className="muted">objectif {num(d.profil.objectifEau, 2)} L</span>
+          </div>
+          <div className="eau">
+            <div className="eau-ligne">
+              <button className="btn-rond" onClick={() => ajouterEau(-0.25)} aria-label="Retirer 25 cl">−</button>
+              <label className="eau-champ">
+                <input inputMode="decimal" placeholder="0" value={f.eau} onChange={(e) => changer((x) => ({ ...x, eau: e.target.value }))} aria-label="Eau en litres" />
+                <span>L</span>
+              </label>
+              <button className="btn-rond" onClick={() => ajouterEau(0.25)} aria-label="Ajouter 25 cl">+</button>
+            </div>
+            <div className="mini-barre eau-barre"><div style={{ width: `${Math.min(100, (eau / (d.profil.objectifEau || 1)) * 100)}%` }} /></div>
+            <div className="puces">
+              {[0.25, 0.33, 0.5].map((l) => (
+                <button key={l} className="puce" onClick={() => ajouterEau(l)}>+ {num(l * 100, 0)} cl</button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="carte formulaire">
+          <div className="ligne-entre">
+            <h2><IcPas width={18} height={18} className="titre-icone" /> Pas</h2>
+            <span className="muted">objectif {num(d.profil.objectifPas, 0)}</span>
+          </div>
+          <input inputMode="numeric" className="grand-champ" placeholder="0" value={f.pas} onChange={(e) => changer((x) => ({ ...x, pas: e.target.value }))} aria-label="Total des pas du jour" />
+          <div className="mini-barre"><div style={{ width: `${Math.min(100, ((parseNombre(f.pas) ?? 0) / (d.profil.objectifPas || 1)) * 100)}%` }} /></div>
+        </div>
       </div>
 
       <div className="carte formulaire">
         <div className="ligne-entre">
           <h2>Sport</h2>
-          <span className="muted">{total} min au total</span>
+          <span className="badge">{total} min au total</span>
         </div>
         <div className="grille-champs">
           {d.profil.activites.map((a) => (
-            <label key={a.id}>
-              <span><i className="pastille" style={{ background: a.couleur }} /> {a.label} (min)</span>
-              <input
-                inputMode="numeric"
-                value={f.activites[a.id] ?? ''}
-                onChange={(e) => changer((x) => ({ ...x, activites: { ...x.activites, [a.id]: e.target.value } }))}
-              />
+            <label key={a.id} className="champ-activite" style={{ '--c': a.couleur } as React.CSSProperties}>
+              <span><i className="pastille" /> {a.label}</span>
+              <span className="avec-unite">
+                <input
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={f.activites[a.id] ?? ''}
+                  onChange={(e) => changer((x) => ({ ...x, activites: { ...x.activites, [a.id]: e.target.value } }))}
+                />
+                <em>min</em>
+              </span>
             </label>
           ))}
-          <label>
-            Total des pas du jour
-            <input inputMode="numeric" value={f.pas} onChange={(e) => changer((x) => ({ ...x, pas: e.target.value }))} />
-          </label>
         </div>
         <label>
           Remarques
@@ -145,47 +185,48 @@ export function Journal({ d, repo }: { d: Donnees; repo: Repo }) {
         </label>
       </div>
 
-      <div className="barre-enregistrer">
-        <span className="muted">{message || (modifie ? 'Modifications non enregistrées' : '')}</span>
+      <div className={`barre-enregistrer ${modifie ? 'visible' : ''}`}>
+        <span>{modifie ? 'Modifications non enregistrées' : 'Tout est enregistré'}</span>
         <button className="btn" onClick={enregistrer} disabled={!modifie}>Enregistrer la journée</button>
       </div>
 
-      {recentes.length > 0 && (
+      {passees.length > 0 && (
         <div className="carte">
-          <h2>Sport et pas</h2>
-          <GraphiqueActivite journees={recentes.slice(0, 30)} profil={d.profil} />
+          <h2>Sport et pas · 30 derniers jours renseignés</h2>
+          <GraphiqueActivite journees={passees.slice(0, 30)} profil={d.profil} />
         </div>
       )}
 
       <div className="carte">
         <h2>Historique</h2>
-        <div className="tableau-defilant">
-          <table className="tableau journal">
-            <thead>
-              <tr>
-                <th>Date</th>
-                {d.profil.repas.map((r) => <th key={r.id}>{r.label}</th>)}
-                <th>Eau</th>
-                <th>Sport</th>
-                <th>Pas</th>
-                <th>Remarques</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentes.map((j) => (
-                <tr key={j.id} onClick={() => (allerAu(j.date), window.scrollTo({ top: 0, behavior: 'smooth' }))} className={j.date === date ? 'selection' : ''}>
-                  <td className="nowrap">{fmtJour(j.date)}</td>
-                  {d.profil.repas.map((r) => <td key={r.id} className="texte">{j.repas?.[r.id]}</td>)}
-                  <td className="nombre">{j.eau ? `${num(j.eau, 2)} L` : ''}</td>
-                  <td className="nombre">{totalActivite(j) ? `${totalActivite(j)} min` : ''}</td>
-                  <td className="nombre">{num(j.pas, 0)}</td>
-                  <td className="texte">{j.remarques}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!recentes.length && <p className="muted">Aucune journée.</p>}
+        {!recentes.length && <p className="muted">Aucune journée.</p>}
+        <div className="historique">
+          {recentes.slice(0, nbHisto).map((j) => {
+            const t = totalActivite(j);
+            return (
+              <button key={j.id} className={`jour-carte ${j.date === date ? 'selection' : ''}`}
+                onClick={() => (allerAu(j.date), window.scrollTo({ top: 0, behavior: 'smooth' }))}>
+                <div className="jour-carte-entete">
+                  <b>{fmtJour(j.date)}</b>
+                  <span className="jour-chips">
+                    {j.eau ? <span className="chip"><IcGoutte width={13} height={13} /> {num(j.eau, 2)} L</span> : null}
+                    {t ? <span className="chip">{t} min</span> : null}
+                    {j.pas ? <span className="chip"><IcPas width={13} height={13} /> {num(j.pas, 0)}</span> : null}
+                  </span>
+                </div>
+                <div className="jour-repas">
+                  {d.profil.repas.filter((r) => j.repas?.[r.id]).map((r) => (
+                    <div key={r.id}><span className="muted">{r.label} · </span>{j.repas[r.id]}</div>
+                  ))}
+                </div>
+                {j.remarques && <div className="jour-remarque">{j.remarques}</div>}
+              </button>
+            );
+          })}
         </div>
+        {recentes.length > nbHisto && (
+          <div className="actions centre"><button className="btn secondaire" onClick={() => setNbHisto(nbHisto + 14)}>Afficher plus</button></div>
+        )}
       </div>
     </div>
   );

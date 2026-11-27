@@ -8,13 +8,19 @@ import { Journal } from './pages/Journal';
 import { Mesures } from './pages/Mesures';
 import { Reglages } from './pages/Reglages';
 import { Tableau } from './pages/Tableau';
+import { IcAccueil, IcAppareil, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
+import { ZoneToast } from './components/Toast';
+import { appliquerTheme } from './lib/theme';
+import '@fontsource-variable/inter';
+
+appliquerTheme();
 
 type Page = 'tableau' | 'mesures' | 'journal' | 'reglages';
-const PAGES: { id: Page; label: string; icone: string }[] = [
-  { id: 'tableau', label: 'Accueil', icone: '◉' },
-  { id: 'mesures', label: 'Mesures', icone: '⚖' },
-  { id: 'journal', label: 'Menus & sport', icone: '✎' },
-  { id: 'reglages', label: 'Réglages', icone: '⚙' },
+const PAGES: { id: Page; label: string; icone: JSX.Element }[] = [
+  { id: 'tableau', label: 'Accueil', icone: <IcAccueil /> },
+  { id: 'mesures', label: 'Mesures', icone: <IcBalance /> },
+  { id: 'journal', label: 'Menus & sport', icone: <IcRepas /> },
+  { id: 'reglages', label: 'Réglages', icone: <IcReglages /> },
 ];
 
 const CLE_LOCAL = 'ws.modeLocal';
@@ -83,16 +89,17 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
         <div className="marque"><img src="./icon.svg" alt="" /> WeightSuite</div>
         <nav className="onglets">
           {PAGES.map((p) => (
-            <button key={p.id} className={page === p.id ? 'actif' : ''} onClick={() => setPage(p.id)}>
+            <button key={p.id} className={page === p.id ? 'actif' : ''} onClick={() => setPage(p.id)} aria-current={page === p.id ? 'page' : undefined}>
               <span className="icone">{p.icone}</span><span>{p.label}</span>
             </button>
           ))}
         </nav>
-        <div className={`etat-synchro ${repo.nom === 'local' ? '' : enLigne ? 'ok' : 'horsligne'}`} title={compte}>
-          {repo.nom === 'local' ? 'Local' : enLigne ? 'Synchronisé' : 'Hors-ligne'}
+        <div className={`etat-synchro ${repo.nom === 'local' ? '' : enLigne ? 'ok' : 'horsligne'}`} title={compte ?? 'Données sur cet appareil'}>
+          {repo.nom === 'local' ? <IcAppareil width={15} height={15} /> : enLigne ? <IcNuage width={15} height={15} /> : <IcHorsLigne width={15} height={15} />}
+          <span>{repo.nom === 'local' ? 'Local' : enLigne ? 'Synchronisé' : 'Hors-ligne'}</span>
         </div>
       </header>
-      <main>
+      <main key={page} className="fondu">
         {d.erreur && <div className="carte erreur">Erreur de synchronisation : {d.erreur}</div>}
         {!d.pret ? (
           <div className="chargement">Chargement des données…</div>
@@ -106,6 +113,7 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
           <Reglages d={d} repo={repo} compte={compte} deconnecter={deconnecter} changerConfig={changerConfig} version={__APP_VERSION__} />
         )}
       </main>
+      <ZoneToast />
     </div>
   );
 }
