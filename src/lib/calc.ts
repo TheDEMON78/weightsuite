@@ -73,3 +73,12 @@ export function resumer(calc: MesureCalculee[], profil: Profil): Resume {
 export function totalActivite(j: Journee): number {
   return Object.values(j.activites ?? {}).reduce((s, v) => s + (v || 0), 0);
 }
+
+export function categorieImc(v?: number): { label: string; niveau: 0 | 1 | 2 | 3 | 4 } | undefined {
+  if (v === undefined) return undefined;
+  if (v >= 40) return { label: 'Obésité classe 3', niveau: 4 };
+  if (v >= 35) return { label: 'Obésité classe 2', niveau: 3 };
+  if (v >= 30) return { label: 'Obésité classe 1', niveau: 2 };
+  if (v >= 25) return { label: 'Surpoids', niveau: 1 };
+  return { label: 'Poids normal', niveau: 0 };
+}

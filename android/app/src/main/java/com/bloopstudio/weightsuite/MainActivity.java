@@ -1,4 +1,4 @@
-package com.thedemon78.weightsuite;
+package com.bloopstudio.weightsuite;
 
 import com.getcapacitor.BridgeActivity;
 

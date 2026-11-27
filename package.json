@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "WeightSuite - suivi du poids, des menus et du sport, synchronisé via Firebase",
-  "author": "TheDEMON78",
+  "author": "BloopStudio",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "@capacitor/core": "^6.2.1",
     "@capacitor/filesystem": "^6.0.3",
     "@capacitor/share": "^6.0.3",
+    "@fontsource-variable/inter": "^5.1.0",
     "chart.js": "4.4.6",
     "firebase": "11.0.2",
     "jszip": "3.10.1",

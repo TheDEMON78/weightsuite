@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">WeightSuite</string>
     <string name="title_activity_main">WeightSuite</string>
-    <string name="package_name">com.thedemon78.weightsuite</string>
-    <string name="custom_url_scheme">com.thedemon78.weightsuite</string>
+    <string name="package_name">com.bloopstudio.weightsuite</string>
+    <string name="custom_url_scheme">com.bloopstudio.weightsuite</string>
 </resources>
