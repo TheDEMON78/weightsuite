@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Un seul build à la fois par branche : un nouveau push annule le précédent.
+concurrency:
+  group: build-pc
+  cancel-in-progress: true
+
 env:
   VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY || secrets.VITE_FIREBASE_API_KEY }}
   VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN || secrets.VITE_FIREBASE_AUTH_DOMAIN }}
