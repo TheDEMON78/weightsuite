@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WeightSuite</string>
+    <string name="title_activity_main">WeightSuite</string>
+    <string name="package_name">com.thedemon78.weightsuite</string>
+    <string name="custom_url_scheme">com.thedemon78.weightsuite</string>
+</resources>

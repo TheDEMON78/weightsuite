@@ -7,12 +7,11 @@ avec **synchronisation cloud (Firebase)** entre le PC et le téléphone et **fon
 
 | Branche | Contenu | Builds automatiques (GitHub Actions) |
 |---|---|---|
-| `main` | Cœur commun de l'application (React + TypeScript + Firebase) | — |
-| `pc` | Cœur + emballage **Electron** | `.exe` (Windows) et `.dmg` (macOS) |
-| `mobile` | Cœur + emballage **Capacitor** | `.apk` (Android) |
+| `pc` | Application + emballage **Electron** | `.exe` (Windows) et `.dmg` (macOS) |
+| `mobile` | Application + emballage **Capacitor** | `.apk` (Android) |
 
-Chaque push sur `pc` ou `mobile` compile les installeurs et les publie dans **Releases**
-(`pc-latest` et `mobile-latest`). Une modification du cœur se fait sur `main` puis se fusionne dans `pc` et `mobile`.
+Les deux branches partagent le même code d'application (`src/`) ; seul l'emballage diffère.
+Chaque push compile les installeurs et les publie dans **Releases** (`pc-latest` et `mobile-latest`).
 
 ## Fonctionnalités
 
@@ -37,3 +36,11 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build
 ```
+
+## Android (branche `mobile`)
+
+- L'APK est signé avec la clé `android/app/weightsuite.keystore` versionnée dans le dépôt : chaque nouvel APK
+  s'installe **par-dessus** le précédent. Cette clé convient pour un usage personnel ; pour une publication
+  sur le Play Store, il faudrait une clé privée stockée dans les secrets GitHub.
+- Construire en local (SDK Android + Java 17 ou 21) : `npm run android:apk`.
+- Les exports CSV passent par la feuille de partage Android.
