@@ -21,7 +21,15 @@ jobs:
   # pas dans les artifacts Actions dont le quota de stockage est limité).
   preparer:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Version = nombre de commits
+        id: v
+        run: echo "version=0.1.$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
       - name: Recréer la release « pc-latest »
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,7 +38,7 @@ jobs:
           gh release delete pc-latest --cleanup-tag --yes || true
           gh release create pc-latest \
             --target "${{ github.sha }}" --prerelease \
-            --title "PC — build ${{ github.run_number }}" \
+            --title "PC — v${{ steps.v.outputs.version }}" \
             --notes "Installeurs Windows (.exe) et macOS (.dmg) construits depuis ${{ github.sha }}. Sur Mac : clic droit → Ouvrir au premier lancement (application non signée). Mac récents (M1/M2/M3…) : fichier arm64 ; anciens Mac Intel : fichier x64."
 
   build:
@@ -51,9 +59,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Numéro de version
+      - name: Numéro de version (nombre de commits)
         shell: bash
-        run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+        run: npm version "${{ needs.preparer.outputs.version }}" --no-git-tag-version --allow-same-version
       - run: npm run build
       - name: Installeur
         run: npx electron-builder ${{ matrix.cible }} --publish never
