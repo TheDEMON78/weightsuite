@@ -1,0 +1,111 @@
+import { useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { firebase } from './lib/firebase';
+import { repoFirestore, repoLocal, type Repo } from './lib/repo';
+import { useDonnees } from './lib/useDonnees';
+import { ConfigFirebase, Connexion } from './pages/Accueil';
+import { Journal } from './pages/Journal';
+import { Mesures } from './pages/Mesures';
+import { Reglages } from './pages/Reglages';
+import { Tableau } from './pages/Tableau';
+
+type Page = 'tableau' | 'mesures' | 'journal' | 'reglages';
+const PAGES: { id: Page; label: string; icone: string }[] = [
+  { id: 'tableau', label: 'Accueil', icone: '◉' },
+  { id: 'mesures', label: 'Mesures', icone: '⚖' },
+  { id: 'journal', label: 'Menus & sport', icone: '✎' },
+  { id: 'reglages', label: 'Réglages', icone: '⚙' },
+];
+
+const CLE_LOCAL = 'ws.modeLocal';
+
+export default function App() {
+  const fb = useMemo(() => firebase(), []);
+  const [local, setLocal] = useState(() => localStorage.getItem(CLE_LOCAL) === '1');
+  const [config, setConfig] = useState(false);
+  const [user, setUser] = useState<User | null | undefined>(fb ? undefined : null);
+
+  useEffect(() => {
+    if (fb) return onAuthStateChanged(fb.auth, setUser);
+  }, [fb]);
+
+  const passerLocal = () => {
+    localStorage.setItem(CLE_LOCAL, '1');
+    setLocal(true);
+    setConfig(false);
+  };
+  const quitterLocal = () => {
+    localStorage.removeItem(CLE_LOCAL);
+    setLocal(false);
+  };
+
+  const repo = useMemo<Repo | null>(() => {
+    if (local) return repoLocal();
+    if (fb && user) return repoFirestore(fb.db, user.uid);
+    return null;
+  }, [local, fb, user]);
+
+  if (config || (!fb && !local)) {
+    return <ConfigFirebase annuler={config ? () => setConfig(false) : undefined} modeLocal={passerLocal} />;
+  }
+  if (!repo) {
+    if (user === undefined) return <div className="chargement">Chargement…</div>;
+    return <Connexion auth={fb!.auth} configurer={() => setConfig(true)} modeLocal={passerLocal} />;
+  }
+  return (
+    <Coquille
+      key={repo.nom + (user?.uid ?? '')}
+      repo={repo}
+      compte={local ? undefined : user?.email ?? undefined}
+      deconnecter={local ? quitterLocal : () => void signOut(fb!.auth)}
+      changerConfig={() => (local && quitterLocal(), setConfig(true))}
+    />
+  );
+}
+
+function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; compte?: string; deconnecter: () => void; changerConfig: () => void }) {
+  const [page, setPage] = useState<Page>('tableau');
+  const d = useDonnees(repo);
+  const [enLigne, setEnLigne] = useState(navigator.onLine);
+  useEffect(() => {
+    const maj = () => setEnLigne(navigator.onLine);
+    addEventListener('online', maj);
+    addEventListener('offline', maj);
+    return () => (removeEventListener('online', maj), removeEventListener('offline', maj));
+  }, []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
+
+  return (
+    <div className="appli">
+      <header className="entete">
+        <div className="marque"><img src="./icon.svg" alt="" /> WeightSuite</div>
+        <nav className="onglets">
+          {PAGES.map((p) => (
+            <button key={p.id} className={page === p.id ? 'actif' : ''} onClick={() => setPage(p.id)}>
+              <span className="icone">{p.icone}</span><span>{p.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className={`etat-synchro ${repo.nom === 'local' ? '' : enLigne ? 'ok' : 'horsligne'}`} title={compte}>
+          {repo.nom === 'local' ? 'Local' : enLigne ? 'Synchronisé' : 'Hors-ligne'}
+        </div>
+      </header>
+      <main>
+        {d.erreur && <div className="carte erreur">Erreur de synchronisation : {d.erreur}</div>}
+        {!d.pret ? (
+          <div className="chargement">Chargement des données…</div>
+        ) : page === 'tableau' ? (
+          <Tableau d={d} allerA={setPage} />
+        ) : page === 'mesures' ? (
+          <Mesures d={d} repo={repo} />
+        ) : page === 'journal' ? (
+          <Journal d={d} repo={repo} />
+        ) : (
+          <Reglages d={d} repo={repo} compte={compte} deconnecter={deconnecter} changerConfig={changerConfig} version={__APP_VERSION__} />
+        )}
+      </main>
+    </div>
+  );
+}

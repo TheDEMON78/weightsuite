@@ -1,0 +1,28 @@
+{
+  "name": "weightsuite",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WeightSuite - suivi du poids, des menus et du sport, synchronisé via Firebase",
+  "author": "TheDEMON78",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "chart.js": "4.4.6",
+    "firebase": "11.0.2",
+    "jszip": "3.10.1",
+    "react": "18.3.1",
+    "react-chartjs-2": "5.2.0",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.3",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}

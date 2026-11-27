@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from 'react';
+import { csvJournal, csvMesures, telecharger } from '../lib/exportCsv';
+import { num, parseNombre } from '../lib/format';
+import { importerOds, type ResultatImport } from '../lib/odsImport';
+import type { Repo } from '../lib/repo';
+import { objectifsDepuisTaille, type Profil } from '../lib/types';
+import type { Donnees } from '../lib/useDonnees';
+
+interface Props {
+  d: Donnees;
+  repo: Repo;
+  compte?: string;
+  deconnecter?: () => void;
+  changerConfig: () => void;
+  version: string;
+}
+
+const nouvelId = () => Math.random().toString(36).slice(2, 9);
+
+export function Reglages({ d, repo, compte, deconnecter, changerConfig, version }: Props) {
+  const [p, setP] = useState<Profil>(d.profil);
+  const [modifie, setModifie] = useState(false);
+  const [imp, setImp] = useState<ResultatImport | null>(null);
+  const [etat, setEtat] = useState('');
+  const fichier = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!modifie) setP(d.profil);
+  }, [d.profil, modifie]);
+
+  const maj = (q: Partial<Profil>) => {
+    setP((x) => ({ ...x, ...q }));
+    setModifie(true);
+  };
+
+  const enregistrer = async () => {
+    await repo.ecrireProfil(p);
+    setModifie(false);
+    setEtat('Réglages enregistrés ✓');
+  };
+
+  const lireFichier = async (f: File) => {
+    setEtat('Lecture du fichier…');
+    try {
+      const r = await importerOds(await f.arrayBuffer(), d.profil.repas, d.profil.activites);
+      setImp(r);
+      setEtat('');
+    } catch (e) {
+      setEtat('Erreur : ' + (e as Error).message);
+    }
+  };
+
+  const confirmerImport = async () => {
+    if (!imp) return;
+    setEtat('Import en cours…');
+    await repo.ecrireLot('mesures', imp.mesures);
+    await repo.ecrireLot('journal', imp.journees);
+    setEtat(`${imp.mesures.length} mesures et ${imp.journees.length} journées importées ✓`);
+    setImp(null);
+  };
+
+  return (
+    <div className="page">
+      <div className="carte formulaire">
+        <h2>Profil</h2>
+        <div className="grille-champs">
+          <label>Taille (cm)
+            <input inputMode="decimal" value={p.tailleCm} onChange={(e) => maj({ tailleCm: parseNombre(e.target.value) ?? 0 })} />
+          </label>
+          <label>Date de référence (« Variation depuis… »)
+            <input type="date" value={p.dateReference} onChange={(e) => maj({ dateReference: e.target.value })} />
+          </label>
+          <label>Début du traitement
+            <input type="date" value={p.dateTraitement} onChange={(e) => maj({ dateTraitement: e.target.value })} />
+          </label>
+          <label>Objectif d'eau (L / jour)
+            <input inputMode="decimal" value={num(p.objectifEau, 2)} onChange={(e) => maj({ objectifEau: parseNombre(e.target.value) ?? 0 })} />
+          </label>
+          <label>Objectif de pas / jour
+            <input inputMode="numeric" value={p.objectifPas} onChange={(e) => maj({ objectifPas: parseNombre(e.target.value) ?? 0 })} />
+          </label>
+        </div>
+      </div>
+
+      <div className="carte formulaire">
+        <div className="ligne-entre">
+          <h2>Objectifs de poids</h2>
+          <button className="btn petit secondaire" onClick={() => maj({ objectifs: objectifsDepuisTaille(p.tailleCm) })}>
+            Recalculer depuis la taille
+          </button>
+        </div>
+        {p.objectifs.map((o, i) => (
+          <div className="ligne-liste" key={o.id}>
+            <input value={o.label} onChange={(e) => maj({ objectifs: p.objectifs.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+            <input className="court" inputMode="decimal" value={num(o.poids)} onChange={(e) => maj({ objectifs: p.objectifs.map((x, j) => (j === i ? { ...x, poids: parseNombre(e.target.value) ?? 0 } : x)) })} />
+            <span className="muted">kg</span>
+            <button className="btn-icone" onClick={() => maj({ objectifs: p.objectifs.filter((_, j) => j !== i) })}>✕</button>
+          </div>
+        ))}
+        <button className="btn petit secondaire" onClick={() => maj({ objectifs: [...p.objectifs, { id: nouvelId(), label: 'Nouvel objectif', poids: 90 }] })}>+ Objectif</button>
+      </div>
+
+      <div className="carte formulaire">
+        <h2>Activités suivies</h2>
+        {p.activites.map((a, i) => (
+          <div className="ligne-liste" key={a.id}>
+            <input type="color" value={a.couleur} onChange={(e) => maj({ activites: p.activites.map((x, j) => (j === i ? { ...x, couleur: e.target.value } : x)) })} />
+            <input value={a.label} onChange={(e) => maj({ activites: p.activites.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+            <button className="btn-icone" onClick={() => confirm(`Retirer « ${a.label} » ? (les minutes déjà saisies sont conservées)`) && maj({ activites: p.activites.filter((_, j) => j !== i) })}>✕</button>
+          </div>
+        ))}
+        <button className="btn petit secondaire" onClick={() => maj({ activites: [...p.activites, { id: nouvelId(), label: 'Natation', couleur: '#4aa3a2' }] })}>+ Activité</button>
+      </div>
+
+      <div className="carte formulaire">
+        <h2>Repas</h2>
+        {p.repas.map((r, i) => (
+          <div className="ligne-liste" key={r.id}>
+            <input value={r.label} onChange={(e) => maj({ repas: p.repas.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+            <button className="btn-icone" onClick={() => maj({ repas: p.repas.filter((_, j) => j !== i) })}>✕</button>
+          </div>
+        ))}
+        <button className="btn petit secondaire" onClick={() => maj({ repas: [...p.repas, { id: nouvelId(), label: 'Collation (soir)' }] })}>+ Repas</button>
+      </div>
+
+      {modifie && (
+        <div className="barre-enregistrer">
+          <span className="muted">Réglages modifiés</span>
+          <span>
+            <button className="btn secondaire" onClick={() => (setModifie(false), setP(d.profil))}>Annuler</button>{' '}
+            <button className="btn" onClick={enregistrer}>Enregistrer</button>
+          </span>
+        </div>
+      )}
+
+      <div className="carte formulaire">
+        <h2>Importer / exporter</h2>
+        <p className="muted">Importez votre classeur LibreOffice (.ods) « Mesures + courbe » / « Menus + sport ». Les jours déjà présents sont remplacés.</p>
+        <input ref={fichier} type="file" accept=".ods,application/vnd.oasis.opendocument.spreadsheet" hidden onChange={(e) => e.target.files?.[0] && lireFichier(e.target.files[0])} />
+        <div className="actions gauche">
+          <button className="btn secondaire" onClick={() => fichier.current?.click()}>Importer un fichier .ods</button>
+          <button className="btn secondaire" onClick={() => telecharger('mesures.csv', csvMesures(d.mesures, d.profil))}>Exporter les mesures (CSV)</button>
+          <button className="btn secondaire" onClick={() => telecharger('menus-sport.csv', csvJournal(d.journees, d.profil))}>Exporter le journal (CSV)</button>
+        </div>
+        {imp && (
+          <div className="encart">
+            <p><b>{imp.mesures.length}</b> mesures et <b>{imp.journees.length}</b> journées trouvées.</p>
+            {imp.avertissements.length > 0 && <ul className="petit-texte">{imp.avertissements.map((a, i) => <li key={i}>{a}</li>)}</ul>}
+            <div className="actions gauche">
+              <button className="btn" onClick={confirmerImport}>Importer</button>
+              <button className="btn secondaire" onClick={() => setImp(null)}>Annuler</button>
+            </div>
+          </div>
+        )}
+        {etat && <p className="muted">{etat}</p>}
+      </div>
+
+      <div className="carte formulaire">
+        <h2>Compte et synchronisation</h2>
+        {compte ? (
+          <p>Connecté : <b>{compte}</b>. Les données sont synchronisées via Firebase et restent disponibles hors-ligne.</p>
+        ) : (
+          <p>Mode local : les données restent sur cet appareil uniquement.</p>
+        )}
+        <div className="actions gauche">
+          {deconnecter && <button className="btn secondaire" onClick={deconnecter}>Se déconnecter</button>}
+          <button className="btn secondaire" onClick={changerConfig}>Configuration Firebase</button>
+        </div>
+        <p className="muted petit-texte">WeightSuite {version}</p>
+      </div>
+    </div>
+  );
+}

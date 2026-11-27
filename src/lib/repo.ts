@@ -1,0 +1,123 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  setDoc,
+  writeBatch,
+  type Firestore,
+} from 'firebase/firestore';
+import { PROFIL_DEFAUT, type Journee, type Mesure, type Profil } from './types';
+
+export type Collection = 'mesures' | 'journal';
+type DocDe<C extends Collection> = C extends 'mesures' ? Mesure : Journee;
+
+/** Accès aux données, en local (sans compte) ou dans Firestore (synchronisé). */
+export interface Repo {
+  nom: string;
+  ecouter<C extends Collection>(c: C, cb: (docs: DocDe<C>[]) => void, erreur?: (e: Error) => void): () => void;
+  ecrire<C extends Collection>(c: C, d: DocDe<C>): Promise<void>;
+  ecrireLot<C extends Collection>(c: C, docs: DocDe<C>[]): Promise<void>;
+  supprimer(c: Collection, id: string): Promise<void>;
+  ecouterProfil(cb: (p: Profil) => void): () => void;
+  ecrireProfil(p: Profil): Promise<void>;
+}
+
+const avecProfilDefaut = (p: Partial<Profil> | undefined): Profil => ({ ...PROFIL_DEFAUT, ...(p ?? {}) });
+
+/** Firestore : users/{uid}/mesures/{date}, users/{uid}/journal/{date}, users/{uid}/meta/profil */
+export function repoFirestore(db: Firestore, uid: string): Repo {
+  const col = (c: Collection) => collection(db, 'users', uid, c);
+  const profilRef = doc(db, 'users', uid, 'meta', 'profil');
+  return {
+    nom: 'cloud',
+    ecouter(c, cb, erreur) {
+      return onSnapshot(
+        col(c),
+        (snap) => cb(snap.docs.map((d) => d.data() as never)),
+        (e) => erreur?.(e),
+      );
+    },
+    async ecrire(c, d) {
+      // Pas d'await sur le serveur : l'écriture locale suffit, la synchro se fait en arrière-plan.
+      void setDoc(doc(col(c), d.id), { ...d, updatedAt: Date.now() });
+    },
+    async ecrireLot(c, docs) {
+      for (let i = 0; i < docs.length; i += 400) {
+        const b = writeBatch(db);
+        for (const d of docs.slice(i, i + 400)) b.set(doc(col(c), d.id), { ...d, updatedAt: Date.now() });
+        await b.commit();
+      }
+    },
+    async supprimer(c, id) {
+      void deleteDoc(doc(col(c), id));
+    },
+    ecouterProfil(cb) {
+      return onSnapshot(profilRef, (s) => cb(avecProfilDefaut(s.data() as Partial<Profil>)));
+    },
+    async ecrireProfil(p) {
+      void setDoc(profilRef, p);
+    },
+  };
+}
+
+/** Stockage local (localStorage) pour essayer l'appli sans compte. */
+export function repoLocal(): Repo {
+  const ecouteurs = new Map<string, Set<(v: unknown) => void>>();
+  const lire = <T,>(cle: string, def: T): T => {
+    try {
+      const s = localStorage.getItem('ws.local.' + cle);
+      return s ? (JSON.parse(s) as T) : def;
+    } catch {
+      return def;
+    }
+  };
+  const ecrireCle = (cle: string, v: unknown) => {
+    localStorage.setItem('ws.local.' + cle, JSON.stringify(v));
+    ecouteurs.get(cle)?.forEach((f) => f(v));
+  };
+  const abonner = (cle: string, f: (v: unknown) => void) => {
+    if (!ecouteurs.has(cle)) ecouteurs.set(cle, new Set());
+    ecouteurs.get(cle)!.add(f);
+    return () => void ecouteurs.get(cle)!.delete(f);
+  };
+  const table = (c: Collection) => lire<Record<string, unknown>>(c, {});
+  return {
+    nom: 'local',
+    ecouter(c, cb) {
+      cb(Object.values(table(c)) as never);
+      return abonner(c, (v) => cb(Object.values(v as object) as never));
+    },
+    async ecrire(c, d) {
+      ecrireCle(c, { ...table(c), [d.id]: { ...d, updatedAt: Date.now() } });
+    },
+    async ecrireLot(c, docs) {
+      const t = table(c);
+      for (const d of docs) t[d.id] = { ...d, updatedAt: Date.now() };
+      ecrireCle(c, t);
+    },
+    async supprimer(c, id) {
+      const t = table(c);
+      delete t[id];
+      ecrireCle(c, t);
+    },
+    ecouterProfil(cb) {
+      cb(avecProfilDefaut(lire('profil', undefined)));
+      return abonner('profil', (v) => cb(avecProfilDefaut(v as Profil)));
+    },
+    async ecrireProfil(p) {
+      ecrireCle('profil', p);
+    },
+  };
+}
+
+export function exporterLocal(): { mesures: Mesure[]; journal: Journee[] } {
+  const r = (c: string) => {
+    try {
+      return Object.values(JSON.parse(localStorage.getItem('ws.local.' + c) || '{}'));
+    } catch {
+      return [];
+    }
+  };
+  return { mesures: r('mesures') as Mesure[], journal: r('journal') as Journee[] };
+}
