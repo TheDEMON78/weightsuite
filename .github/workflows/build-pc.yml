@@ -17,7 +17,24 @@ env:
   VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
 
 jobs:
+  # Recrée la release « pc-latest » (les fichiers vont directement dans la release,
+  # pas dans les artifacts Actions dont le quota de stockage est limité).
+  preparer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recréer la release « pc-latest »
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete pc-latest --cleanup-tag --yes || true
+          gh release create pc-latest \
+            --target "${{ github.sha }}" --prerelease \
+            --title "PC — build ${{ github.run_number }}" \
+            --notes "Installeurs Windows (.exe) et macOS (.dmg) construits depuis ${{ github.sha }}. Sur Mac : clic droit → Ouvrir au premier lancement (application non signée). Mac récents (M1/M2/M3…) : fichier arm64 ; anciens Mac Intel : fichier x64."
+
   build:
+    needs: preparer
     strategy:
       fail-fast: false
       matrix:
@@ -28,8 +45,8 @@ jobs:
             cible: --mac
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -42,29 +59,13 @@ jobs:
         run: npx electron-builder ${{ matrix.cible }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: weightsuite-${{ runner.os }}
-          path: |
-            release/*.exe
-            release/*.dmg
-          if-no-files-found: error
-
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: fichiers
-          merge-multiple: true
-      - name: Publier la release « pc-latest »
+      - name: Ajouter à la release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release delete pc-latest --cleanup-tag --yes || true
-          gh release create pc-latest fichiers/* \
-            --target "${{ github.sha }}" --prerelease \
-            --title "PC — build ${{ github.run_number }}" \
-            --notes "Installeurs Windows (.exe) et macOS (.dmg) construits depuis ${{ github.sha }}. Sur Mac : clic droit → Ouvrir au premier lancement (application non signée)."
+          shopt -s nullglob
+          fichiers=(release/*.exe release/*.dmg)
+          ls -la "${fichiers[@]}"
+          gh release upload pc-latest "${fichiers[@]}" --clobber
