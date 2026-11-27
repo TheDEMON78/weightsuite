@@ -18,9 +18,15 @@ jobs:
       VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET || secrets.VITE_FIREBASE_STORAGE_BUCKET }}
       VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID || secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
       VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID || secrets.VITE_FIREBASE_APP_ID }}
-      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Version = nombre de commits
+        run: |
+          N=$(git rev-list --count HEAD)
+          echo "VERSION_CODE=$N" >> "$GITHUB_ENV"
+          echo "VERSION=0.1.$N" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -31,7 +37,7 @@ jobs:
           java-version: 17
           cache: gradle
       - run: npm ci
-      - run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+      - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
       - run: npm run build
       - run: npx cap sync android
       - name: Compiler l'APK
@@ -40,7 +46,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
       - name: Renommer
-        run: cp android/app/build/outputs/apk/release/app-release.apk "WeightSuite-0.1.${{ github.run_number }}.apk"
+        run: cp android/app/build/outputs/apk/release/app-release.apk "WeightSuite-$VERSION.apk"
       - name: Publier la release « mobile-latest »
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,5 +55,5 @@ jobs:
           gh release delete mobile-latest --cleanup-tag --yes || true
           gh release create mobile-latest WeightSuite-*.apk \
             --target "${{ github.sha }}" --prerelease \
-            --title "Android — build ${{ github.run_number }}" \
+            --title "Android — v$VERSION" \
             --notes "APK Android construit depuis ${{ github.sha }}. Ouvrez ce lien depuis le téléphone, téléchargez l'APK et autorisez l'installation depuis cette source."
