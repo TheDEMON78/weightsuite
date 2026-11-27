@@ -76,7 +76,9 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.healthcare-fitness",
-      "identity": null
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
     "linux": {
       "target": [

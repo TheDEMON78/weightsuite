@@ -72,6 +72,14 @@ jobs:
         run: npx electron-builder ${{ matrix.cible }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Vérifier la signature (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          for app in release/mac*/WeightSuite.app; do
+            echo "== $app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign -dv "$app" 2>&1 | grep -E "Signature|Identifier|Format"
+          done
       - name: Ajouter à la release
         shell: bash
         env:
