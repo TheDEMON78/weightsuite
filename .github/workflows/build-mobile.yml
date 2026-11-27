@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Un seul build à la fois par branche : un nouveau push annule le précédent.
+concurrency:
+  group: build-mobile
+  cancel-in-progress: true
+
 jobs:
   apk:
     runs-on: ubuntu-latest
