@@ -76,9 +76,8 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.healthcare-fitness",
-      "identity": "-",
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false
+      "identity": null,
+      "hardenedRuntime": false
     },
     "linux": {
       "target": [
@@ -86,6 +85,7 @@
       ],
       "category": "Utility"
     },
-    "copyright": "© 2026 BloopStudio"
+    "copyright": "© 2026 BloopStudio",
+    "afterPack": "scripts/adhoc-sign.cjs"
   }
 }
