@@ -1,1 +1,111 @@
-# weightsuite
+# WeightSuite
+
+Application de **suivi du poids, des menus et du sport**, reprise du classeur LibreOffice
+`suivi-menus-sport.ods` (feuilles « Mesures + courbe » et « Menus + sport »), avec
+**synchronisation cloud (Firebase)** entre le PC, le Mac et le téléphone, et **fonctionnement hors-ligne**.
+
+## Télécharger
+
+| Plateforme | Fichier | Lien |
+|---|---|---|
+| Windows | `WeightSuite-x.y.z-win-x64.exe` | [Release `pc-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/pc-latest) |
+| macOS (M1/M2/M3…) | `WeightSuite-x.y.z-mac-arm64.dmg` | [Release `pc-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/pc-latest) |
+| macOS (Intel) | `WeightSuite-x.y.z-mac-x64.dmg` | [Release `pc-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/pc-latest) |
+| Android | `WeightSuite-x.y.z.apk` | [Release `mobile-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/mobile-latest) |
+
+### Installation
+
+- **Windows** : lancez le `.exe`. Si SmartScreen bloque : *Informations complémentaires* → *Exécuter quand même*.
+- **macOS** : ouvrez le `.dmg` et glissez WeightSuite dans *Applications*. L'application n'est pas signée :
+  au premier lancement, **clic droit → Ouvrir** (ou *Réglages système → Confidentialité et sécurité → Ouvrir quand même*).
+- **Android** : ouvrez le lien depuis le téléphone, téléchargez l'APK et autorisez l'installation depuis cette source.
+  Les nouvelles versions s'installent par-dessus l'ancienne sans perte de données.
+
+## Fonctionnalités
+
+### Accueil
+- Poids actuel et IMC, perte depuis la date de référence, perte depuis le début du traitement, évolution de la dernière semaine et tendance récente.
+- Progression vers le prochain objectif de poids.
+- Moyennes sur 7 jours : minutes d'activité, pas, eau.
+
+### Mesures (feuille « Mesures + courbe »)
+- Saisie : date, masse, tour de taille, remarque.
+- Colonnes calculées comme dans le classeur : **variation depuis la date de référence**, **évolution avec le traitement**, **évolution par semaine**, plus l'**IMC**.
+- Courbe poids + tour de taille, avec la ligne du prochain objectif.
+- Liste des objectifs (paliers d'IMC 40 / 35 / 30 / 25 et objectif à long terme), cochés quand ils sont atteints.
+
+### Menus & sport (feuille « Menus + sport »)
+- Une fiche par jour : petit déjeuner, collations, déjeuner, dîner, eau, minutes par activité (vélo, renforcement, yoga, marche, APA…), total des pas, remarques.
+- Navigation jour par jour et bouton **« Copier le jour précédent »** pour les repas.
+- Graphique : minutes d'activité empilées + courbe des pas.
+
+### Réglages
+- Taille, date de référence, date de début du traitement, objectifs d'eau et de pas.
+- Objectifs de poids recalculables depuis la taille ou libres.
+- Activités (avec couleur) et repas personnalisables.
+- **Import du classeur `.ods`** existant (les fautes de frappe dans les dates sont corrigées automatiquement).
+- **Export CSV** des mesures et du journal (sur Android, via la feuille de partage).
+
+### Synchronisation
+- Compte par email / mot de passe (le même sur tous les appareils).
+- Données stockées dans **Cloud Firestore** et gardées en cache local : l'application fonctionne sans réseau et se resynchronise automatiquement.
+- Mode **sans compte** possible (données uniquement sur l'appareil).
+
+## Configuration Firebase
+
+Le guide pas à pas est dans **`FIREBASE.md`** (branches `pc` et `mobile`). En résumé :
+
+1. Créer un projet sur <https://console.firebase.google.com>.
+2. **Authentication** → *Sign-in method* → activer **E-mail/Mot de passe**.
+3. **Firestore Database** → créer la base (mode production, région Europe) puis publier les règles de `firestore.rules` :
+   chaque utilisateur n'accède qu'à `users/{son uid}/…`.
+4. **Paramètres du projet** → *Vos applications* → **`</>` (Web)** → copier `firebaseConfig`.
+5. Sur GitHub : *Settings → Secrets and variables → Actions* → ajouter (en **Secrets** ou **Variables**) :
+
+| Nom | Champ de `firebaseConfig` |
+|---|---|
+| `VITE_FIREBASE_API_KEY` | `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_STORAGE_BUCKET` | `storageBucket` |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
+
+Les installeurs construits ensuite contiennent la configuration. Sans elle, l'application propose de coller
+`firebaseConfig` au premier lancement.
+
+### Structure des données (Firestore)
+
+```
+users/{uid}/mesures/{AAAA-MM-JJ}   date, masse, tourTaille, remarque
+users/{uid}/journal/{AAAA-MM-JJ}   date, repas{…}, eau, activites{…}, pas, remarques
+users/{uid}/meta/profil            taille, dates de référence, objectifs, activités, repas
+```
+
+## Organisation du dépôt
+
+| Branche | Contenu | Build automatique (GitHub Actions) |
+|---|---|---|
+| `main` | Cette présentation | — |
+| `pc` | Application (React + TypeScript + Firebase) + emballage **Electron** | `.exe` Windows et `.dmg` macOS → release `pc-latest` |
+| `mobile` | Même application + emballage **Capacitor** | `.apk` Android → release `mobile-latest` |
+
+- Chaque **push** sur `pc` ou `mobile` déclenche la compilation et remplace la release correspondante.
+- Les deux branches partagent le même code d'application (`src/`) ; une évolution de l'interface est appliquée aux deux.
+- **Numéro de version** : `0.1.N`, où **N = nombre de commits** de la branche (sur Android, `versionCode = N`).
+
+### Développement
+
+```bash
+git checkout pc          # ou mobile
+npm install
+npm run dev              # application dans le navigateur : http://localhost:5173
+```
+
+- Branche `pc` : `npm run electron` (fenêtre de bureau), `npm run dist:win` / `dist:mac` / `dist:linux` (installeurs).
+- Branche `mobile` : `npm run android:apk` (nécessite le SDK Android et Java 17+).
+
+### Technologies
+
+React 18, TypeScript, Vite, Chart.js, Firebase (Auth + Firestore), JSZip (lecture `.ods`),
+Electron + electron-builder (PC/Mac), Capacitor (Android).
