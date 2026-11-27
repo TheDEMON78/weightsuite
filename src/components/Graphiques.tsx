@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BarElement,
   CategoryScale,
@@ -53,10 +53,66 @@ function useCouleurs() {
   return { c, etroit };
 }
 
+/**
+ * Le système (Android, macOS) peut libérer la surface de dessin d'un canvas : mise en veille,
+ * changement d'application, pression mémoire GPU… Chart.js ne redessine pas tout seul et la zone
+ * reste vide. On remonte donc le graphique quand l'appli revient au premier plan ou quand le
+ * navigateur signale la perte / restauration du contexte du canvas.
+ */
+function Cadre({ children }: { children: ReactNode }) {
+  const [cle, setCle] = useState(0);
+  const boite = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let attente: ReturnType<typeof setTimeout> | undefined;
+    const redessiner = () => {
+      clearTimeout(attente);
+      attente = setTimeout(() => setCle((k) => k + 1), 150);
+    };
+    const visible = () => document.visibilityState === 'visible' && redessiner();
+    document.addEventListener('visibilitychange', visible);
+    window.addEventListener('pageshow', redessiner);
+    const canvas = boite.current?.querySelector('canvas');
+    canvas?.addEventListener('contextlost', redessiner);
+    canvas?.addEventListener('contextrestored', redessiner);
+    return () => {
+      clearTimeout(attente);
+      document.removeEventListener('visibilitychange', visible);
+      window.removeEventListener('pageshow', redessiner);
+      canvas?.removeEventListener('contextlost', redessiner);
+      canvas?.removeEventListener('contextrestored', redessiner);
+    };
+  }, [cle]);
+  return <div ref={boite} key={cle} className="graph">{children}</div>;
+}
+
+/** Si un graphique plante, on affiche un message et un bouton pour le redessiner au lieu d'une zone vide. */
+class GardeGraphique extends Component<{ children: ReactNode }, { erreur: boolean; essai: number }> {
+  state = { erreur: false, essai: 0 };
+  static getDerivedStateFromError() {
+    return { erreur: true };
+  }
+  componentDidCatch(e: unknown) {
+    console.error('Graphique :', e);
+  }
+  render() {
+    if (this.state.erreur) {
+      return (
+        <div className="graph graph-erreur">
+          <div>Le graphique n'a pas pu s'afficher.</div>
+          <button className="btn petit secondaire" onClick={() => this.setState((s) => ({ erreur: false, essai: s.essai + 1 }))}>Réessayer</button>
+        </div>
+      );
+    }
+    return <Cadre key={this.state.essai}>{this.props.children}</Cadre>;
+  }
+}
+
 function baseOptions(c: ReturnType<typeof lireCouleurs>, etroit: boolean) {
   return {
     responsive: true,
     maintainAspectRatio: false,
+    resizeDelay: 120, // évite les rafales de redimensionnement (plein écran, fenêtre déplacée)
+    animation: { duration: 400 },
     interaction: { mode: 'index' as const, intersect: false },
     plugins: {
       legend: {
@@ -155,9 +211,9 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
     },
   };
   return (
-    <div className="graph">
+    <GardeGraphique>
       <Line data={data} options={options} />
-    </div>
+    </GardeGraphique>
   );
 }
 
@@ -220,8 +276,8 @@ export function GraphiqueActivite({ journees, profil }: { journees: Journee[]; p
     },
   };
   return (
-    <div className="graph">
+    <GardeGraphique>
       <Bar data={data as ChartData<'bar'>} options={options as ChartOptions<'bar'>} />
-    </div>
+    </GardeGraphique>
   );
 }
