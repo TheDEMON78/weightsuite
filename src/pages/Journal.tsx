@@ -5,7 +5,7 @@ import { num, parseNombre } from '../lib/format';
 import type { Repo } from '../lib/repo';
 import type { Journee } from '../lib/types';
 import type { Donnees } from '../lib/useDonnees';
-import { GraphiqueActivite } from '../components/Graphiques';
+import { ActiviteMensuelle } from '../components/ActiviteMensuelle';
 import { IcCopier, IcGauche, IcDroite, IcGoutte, IcPas } from '../components/Icones';
 import { toast } from '../components/Toast';
 
@@ -84,7 +84,6 @@ export function Journal({ d, repo }: { d: Donnees; repo: Repo }) {
   };
 
   const recentes = [...d.journees].sort((a, b) => b.date.localeCompare(a.date));
-  const passees = recentes.filter((j) => j.date <= today());
   const total = Object.values(f.activites).reduce((s, v) => s + (parseNombre(v) ?? 0), 0);
   const eau = parseNombre(f.eau) ?? 0;
   const ajouterEau = (l: number) => changer((x) => ({ ...x, eau: num(Math.max(0, Math.round((eau + l) * 100) / 100), 2) }));
@@ -190,12 +189,7 @@ export function Journal({ d, repo }: { d: Donnees; repo: Repo }) {
         <button className="btn" onClick={enregistrer} disabled={!modifie}>Enregistrer la journée</button>
       </div>
 
-      {passees.length > 0 && (
-        <div className="carte">
-          <h2>Sport et pas · 30 derniers jours renseignés</h2>
-          <GraphiqueActivite journees={passees.slice(0, 30)} profil={d.profil} />
-        </div>
-      )}
+      {d.journees.length > 0 && <ActiviteMensuelle journees={d.journees} profil={d.profil} />}
 
       <div className="carte">
         <h2>Historique</h2>
