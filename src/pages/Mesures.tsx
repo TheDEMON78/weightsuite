@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { calculerMesures } from '../lib/calc';
 import { fmtCourt, today } from '../lib/dates';
 import { num, parseNombre, signe } from '../lib/format';
@@ -39,6 +39,13 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
     setF(vide());
   };
 
+  const supprimer = (id: string) => {
+    if (!confirm(`Supprimer la mesure du ${fmtCourt(id)} ?`)) return;
+    void repo.supprimer('mesures', id);
+    if (edition === id) (setEdition(null), setF(vide()));
+    toast('Mesure supprimée');
+  };
+
   const tc = (n?: number) => (n === undefined ? '' : n < 0 ? 'bon' : n > 0 ? 'mauvais' : '');
 
   return (
@@ -52,6 +59,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
         </div>
         <label>Remarque<input placeholder="Photos, autres mensurations, traitement…" value={f.remarque} onChange={(e) => setF({ ...f, remarque: e.target.value })} /></label>
         <div className="actions">
+          {edition && <button type="button" className="btn secondaire danger" onClick={() => supprimer(edition)}>Supprimer</button>}
           {edition && <button type="button" className="btn secondaire" onClick={() => (setEdition(null), setF(vide()))}>Annuler</button>}
           <button className="btn">{edition ? 'Enregistrer' : 'Ajouter'}</button>
         </div>
@@ -71,38 +79,46 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Masse</th>
-                <th>Depuis le {fmtCourt(d.profil.dateReference)}</th>
-                <th>Avec traitement</th>
-                <th>Par semaine</th>
+                <th>Masse<br /><small>kg</small></th>
+                <th>Depuis le<br /><small>{fmtCourt(d.profil.dateReference)}</small></th>
+                <th>Avec<br /><small>traitement</small></th>
+                <th>Par<br /><small>semaine</small></th>
                 <th>IMC</th>
-                <th>Tour de taille</th>
-                <th>Remarque</th>
-                <th></th>
+                <th>Tour de<br /><small>taille</small></th>
+                <th className="col-remarque">Remarque</th>
+                <th className="col-suppr"></th>
               </tr>
             </thead>
             <tbody>
               {[...calc].reverse().map((m) => (
-                <tr key={m.id} onClick={() => charger(m)}>
-                  <td className="nowrap">{fmtCourt(m.date)}</td>
-                  <td className="nombre fort">{num(m.masse)}</td>
-                  <td className="nombre">{m.variationRef !== undefined && <span className={`pilule ${tc(m.variationRef)}`}>{signe(m.variationRef)}</span>}</td>
-                  <td className="nombre">{m.variationTraitement !== undefined && <span className={`pilule ${tc(m.variationTraitement)}`}>{signe(m.variationTraitement)}</span>}</td>
-                  <td className="nombre">{m.variationSemaine !== undefined && <span className={`pilule ${tc(m.variationSemaine)}`}>{signe(m.variationSemaine)}</span>}</td>
-                  <td className="nombre">{num(m.imc)}</td>
-                  <td className="nombre">{num(m.tourTaille)}</td>
-                  <td className="remarque">{m.remarque}</td>
-                  <td>
-                    <button
-                      className="btn-icone"
-                      title="Supprimer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (confirm(`Supprimer la mesure du ${fmtCourt(m.date)} ?`)) void repo.supprimer('mesures', m.id);
-                      }}
-                    ><IcCroix width={16} height={16} /></button>
-                  </td>
-                </tr>
+                <Fragment key={m.id}>
+                  <tr onClick={() => charger(m)} className={m.remarque ? 'a-remarque' : ''}>
+                    <td className="nowrap">{fmtCourt(m.date)}</td>
+                    <td className="fort">{num(m.masse)}</td>
+                    <td>{m.variationRef !== undefined && <span className={`pilule ${tc(m.variationRef)}`}>{signe(m.variationRef)}</span>}</td>
+                    <td>{m.variationTraitement !== undefined && <span className={`pilule ${tc(m.variationTraitement)}`}>{signe(m.variationTraitement)}</span>}</td>
+                    <td>{m.variationSemaine !== undefined && <span className={`pilule ${tc(m.variationSemaine)}`}>{signe(m.variationSemaine)}</span>}</td>
+                    <td>{num(m.imc)}</td>
+                    <td>{num(m.tourTaille)}</td>
+                    <td className="remarque col-remarque">{m.remarque}</td>
+                    <td className="col-suppr">
+                      <button
+                        className="btn-icone"
+                        title="Supprimer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          supprimer(m.id);
+                        }}
+                      ><IcCroix width={16} height={16} /></button>
+                    </td>
+                  </tr>
+                  {/* Sur téléphone, la remarque passe sous la ligne au lieu d'une colonne en bout de tableau. */}
+                  {m.remarque && (
+                    <tr className="ligne-remarque" onClick={() => charger(m)}>
+                      <td colSpan={7}>{m.remarque}</td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>

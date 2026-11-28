@@ -313,16 +313,47 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 /* ============ Tableaux ============ */
 .tableau-defilant { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
 .tableau { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
-.tableau th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.tableau td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+/* Titres sur deux lignes et contenus centrés : colonnes plus équilibrées */
+.tableau th {
+  text-align: center; vertical-align: bottom; font-weight: 650; color: var(--muted); font-size: 0.74rem;
+  text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.25; padding: 8px 6px; border-bottom: 1px solid var(--border);
+}
+.tableau th small { font-size: 0.95em; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.tableau td { padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tableau tbody tr { cursor: pointer; transition: background 0.1s; }
 .tableau tbody tr:hover { background: var(--surface-2); }
-.tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tableau .fort { font-weight: 700; }
-.tableau .remarque { min-width: 200px; color: var(--muted); font-size: 0.84rem; }
+.tableau .remarque { min-width: 200px; color: var(--muted); font-size: 0.84rem; text-align: left; white-space: normal; }
+.tableau th.col-remarque { text-align: left; }
+.tableau .ligne-remarque { display: none; }
 .pilule { display: inline-block; min-width: 46px; text-align: center; padding: 1px 8px; border-radius: 99px; font-weight: 600; font-size: 0.82rem; background: var(--surface-2); }
 .pilule.bon { background: var(--bon-soft); color: var(--bon); }
 .pilule.mauvais { background: var(--mauvais-soft); color: var(--mauvais); }
+
+/* Téléphone : tout tient dans la largeur, la remarque passe sous la ligne */
+@media (max-width: 760px) {
+  .tableau-defilant { margin: 0 -10px; padding: 0 4px; }
+  .tableau { font-size: 0.8rem; }
+  .tableau th { font-size: 0.64rem; padding: 6px 2px; letter-spacing: 0.01em; }
+  .tableau td { padding: 8px 2px; }
+  .tableau .col-remarque, .tableau .col-suppr { display: none; }
+  .tableau tr.a-remarque td { border-bottom: 0; padding-bottom: 2px; }
+  .tableau .ligne-remarque { display: table-row; }
+  .tableau .ligne-remarque td { white-space: normal; text-align: left; font-size: 0.78rem; color: var(--muted); padding: 0 8px 9px; }
+  .pilule { min-width: 0; padding: 1px 5px; font-size: 0.76rem; }
+}
+
+/* Navigation par mois (sport et pas) */
+.navigation-mois { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.navigation-mois .centre { flex: 1; text-align: center; }
+.mois-titre { font-weight: 700; font-size: 1.05rem; }
+.btn-rond.petit { width: 36px; height: 36px; }
+.btn-rond:disabled { opacity: 0.35; cursor: default; background: var(--surface); color: var(--muted); }
+.resume-mois { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+.resume-mois b { color: var(--text); font-variant-numeric: tabular-nums; }
+.vide-mois { text-align: center; padding: 40px 0; }
+.btn.secondaire.danger { color: var(--mauvais); border-color: color-mix(in srgb, var(--mauvais) 40%, var(--border)); }
+.btn.secondaire.danger:hover { background: var(--mauvais-soft); }
 
 /* ============ Toast ============ */
 .zone-toast { position: fixed; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; pointer-events: none; z-index: 50; }

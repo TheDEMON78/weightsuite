@@ -217,9 +217,27 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
   );
 }
 
-export function GraphiqueActivite({ journees, profil }: { journees: Journee[]; profil: Profil }) {
+/**
+ * Arrondit seulement le haut de la colonne empilée et sa base, pas chaque étage.
+ * Chart.js empile les barres dans l'ordre des jeux de données (le premier en bas).
+ */
+function arrondiEmpile(ctx: ScriptableContext<'bar'>) {
+  const r = 5;
+  const { chart, dataIndex: i, datasetIndex: k } = ctx;
+  const barres = chart.data.datasets
+    .map((ds, idx) => ({ ds, idx }))
+    .filter(({ ds, idx }) => (ds.type ?? 'bar') === 'bar' && chart.isDatasetVisible(idx) && Number(ds.data[i]) > 0);
+  if (!barres.length) return 0;
+  const enBas = barres[0].idx === k;
+  const enHaut = barres[barres.length - 1].idx === k;
+  return { topLeft: enHaut ? r : 0, topRight: enHaut ? r : 0, bottomLeft: enBas ? r : 0, bottomRight: enBas ? r : 0 };
+}
+
+/** Graphique d'activité sur une suite de jours (ex. tous les jours d'un mois). */
+export function GraphiqueActivite({ dates, journees, profil }: { dates: string[]; journees: Journee[]; profil: Profil }) {
   const { c, etroit } = useCouleurs();
-  const triees = [...journees].sort((a, b) => a.date.localeCompare(b.date));
+  const parDate = new Map(journees.map((j) => [j.date, j]));
+  const triees = dates.map((d) => parDate.get(d) ?? ({ id: d, date: d, repas: {}, activites: {} } as Journee));
   const data: ChartData<'bar' | 'line'> = {
     labels: triees.map((j) => j.date),
     datasets: [
@@ -241,7 +259,7 @@ export function GraphiqueActivite({ journees, profil }: { journees: Journee[]; p
         label: a.label,
         data: triees.map((j) => j.activites?.[a.id] ?? 0),
         backgroundColor: a.couleur,
-        borderRadius: 4,
+        borderRadius: arrondiEmpile,
         borderSkipped: false,
         maxBarThickness: 22,
         stack: 'min',
@@ -267,7 +285,7 @@ export function GraphiqueActivite({ journees, profil }: { journees: Journee[]; p
     scales: {
       x: {
         stacked: true,
-        ticks: { color: c.texte, maxRotation: 0, autoSkipPadding: 14, callback(v) { return fmtCourt(String(this.getLabelForValue(Number(v)))).slice(0, 5); } },
+        ticks: { color: c.texte, maxRotation: 0, autoSkipPadding: 8, callback(v) { return String(Number(String(this.getLabelForValue(Number(v))).slice(8, 10))); } },
         grid: { display: false },
         border: { color: c.bordure },
       },

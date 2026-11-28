@@ -3,7 +3,8 @@ import { calculerMesures, categorieImc, resumer, totalActivite } from '../lib/ca
 import { addDays, fmtCourt, fmtLong, today } from '../lib/dates';
 import { num, signe } from '../lib/format';
 import type { Donnees } from '../lib/useDonnees';
-import { GraphiqueActivite, GraphiquePoids } from '../components/Graphiques';
+import { GraphiquePoids } from '../components/Graphiques';
+import { ActiviteMensuelle } from '../components/ActiviteMensuelle';
 import { IcActivite, IcBas, IcCible, IcGoutte, IcHaut, IcPas, IcPlus, IcRepas } from '../components/Icones';
 
 type Periode = '3m' | '6m' | 'tout';
@@ -51,7 +52,6 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
   const pasMoy = pas.length ? pas.reduce((s, j) => s + j.pas!, 0) / pas.length : undefined;
   const eauMoy = eau.length ? eau.reduce((s, j) => s + j.eau!, 0) / eau.length : undefined;
   const auj = d.journees.find((j) => j.date === today());
-  const recentes = [...d.journees].filter((j) => j.date <= today()).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
   const limite = periode === 'tout' ? '' : addDays(today(), periode === '3m' ? -92 : -183);
   const visibles = calc.filter((m) => m.date >= limite && m.date <= today());
   const objectifs = [...d.profil.objectifs].sort((a, b) => b.poids - a.poids);
@@ -141,13 +141,8 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
           detail={auj ? `${totalActivite(auj)} min d'activité` : 'menus et sport du jour'} />
       </div>
 
-      <div className="carte">
-        <div className="ligne-entre">
-          <h2>Sport et pas</h2>
-          <button className="btn petit secondaire" onClick={() => allerA('journal')}>Ma journée</button>
-        </div>
-        {recentes.length ? <GraphiqueActivite journees={recentes} profil={d.profil} /> : <p className="muted">Pas encore de journée.</p>}
-      </div>
+      <ActiviteMensuelle journees={d.journees} profil={d.profil}
+        action={<button className="btn petit secondaire" onClick={() => allerA('journal')}>Ma journée</button>} />
     </div>
   );
 }
