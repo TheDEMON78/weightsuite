@@ -38,7 +38,7 @@ export interface Profil {
 }
 
 export const REPAS_DEFAUT = [
-  { id: 'petitDej', label: 'Petit déjeuner' },
+  { id: 'petitDej', label: 'Petit-déjeuner' },
   { id: 'collation1', label: 'Collation (matin)' },
   { id: 'dejeuner', label: 'Déjeuner' },
   { id: 'collation2', label: 'Collation (après-midi)' },
@@ -47,7 +47,7 @@ export const REPAS_DEFAUT = [
 
 export const ACTIVITES_DEFAUT = [
   { id: 'velo', label: 'Vélo', couleur: '#2f6f5e' },
-  { id: 'renfo', label: 'Renforcer muscles', couleur: '#d1495b' },
+  { id: 'renfo', label: 'Renforcement musculaire', couleur: '#d1495b' },
   { id: 'yoga', label: 'Yoga', couleur: '#8e6cc1' },
   { id: 'marche', label: 'Marche', couleur: '#e09f3e' },
   { id: 'apa', label: 'APA', couleur: '#3a86c8' },

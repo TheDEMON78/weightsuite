@@ -96,7 +96,7 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
         </nav>
         <div className={`etat-synchro ${repo.nom === 'local' ? '' : enLigne ? 'ok' : 'horsligne'}`} title={compte ?? 'Données sur cet appareil'}>
           {repo.nom === 'local' ? <IcAppareil width={15} height={15} /> : enLigne ? <IcNuage width={15} height={15} /> : <IcHorsLigne width={15} height={15} />}
-          <span>{repo.nom === 'local' ? 'Local' : enLigne ? 'Synchronisé' : 'Hors-ligne'}</span>
+          <span>{repo.nom === 'local' ? 'Local' : enLigne ? 'Synchronisé' : 'Hors ligne'}</span>
         </div>
       </header>
       <main key={page} className="fondu">

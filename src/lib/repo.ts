@@ -23,7 +23,18 @@ export interface Repo {
   ecrireProfil(p: Profil): Promise<void>;
 }
 
-const avecProfilDefaut = (p: Partial<Profil> | undefined): Profil => ({ ...PROFIL_DEFAUT, ...(p ?? {}) });
+/** Anciens libellés par défaut corrigés (orthographe) : on les met à jour à la lecture du profil. */
+const LIBELLES_CORRIGES: Record<string, string> = {
+  'Petit déjeuner': 'Petit-déjeuner',
+  'Renforcer muscles': 'Renforcement musculaire',
+};
+const corriger = <T extends { label: string }>(l?: T[]) =>
+  l?.map((x) => (LIBELLES_CORRIGES[x.label] ? { ...x, label: LIBELLES_CORRIGES[x.label] } : x));
+
+const avecProfilDefaut = (p: Partial<Profil> | undefined): Profil => {
+  const profil = { ...PROFIL_DEFAUT, ...(p ?? {}) };
+  return { ...profil, repas: corriger(profil.repas)!, activites: corriger(profil.activites)! };
+};
 
 /** Firestore : users/{uid}/mesures/{date}, users/{uid}/journal/{date}, users/{uid}/meta/profil */
 export function repoFirestore(db: Firestore, uid: string): Repo {

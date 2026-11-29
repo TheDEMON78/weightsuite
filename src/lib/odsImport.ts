@@ -56,8 +56,12 @@ function dateCellule(v: Cellule): string | null {
 }
 
 function normaliser(s: string): string {
-  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ' ');
 }
+
+/** Mot-clé de colonne pour une activité : début du premier mot (« Renforcement musculaire » → « renfor »,
+ *  qui reconnaît aussi l'en-tête « Renforcer muscles » du classeur). */
+const cleActivite = (label: string) => normaliser(label).split(' ')[0].slice(0, 6);
 
 function indexColonnes(entete: Cellule[], motsCles: Record<string, string[]>): Record<string, number> {
   const res: Record<string, number> = {};
@@ -116,7 +120,7 @@ export function importerJournees(
   const cles: Record<string, string[]> = { date: ['date'] };
   for (const r of repas) cles['r:' + r.id] = [normaliser(r.label).split(' (')[0]];
   cles.eau = ['eau'];
-  for (const a of activites) cles['a:' + a.id] = [normaliser(a.label)];
+  for (const a of activites) cles['a:' + a.id] = [normaliser(a.label), cleActivite(a.label)];
   cles.pas = ['pas'];
   cles.remarques = ['remarque'];
   const col = indexColonnes(entete, cles);

@@ -64,7 +64,7 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
         <div className="carte vide">
           <div className="vide-icone"><IcCible width={32} height={32} /></div>
           <h2>Bienvenue dans WeightSuite</h2>
-          <p className="muted">Ajoutez une première pesée, remplissez votre journée, ou importez votre classeur .ods depuis <b>Réglages</b>.</p>
+          <p className="muted">Ajoutez une première pesée, remplissez votre journée ou importez votre classeur .ods depuis <b>Réglages</b>.</p>
           <div className="actions centre">
             <button className="btn" onClick={() => allerA('mesures')}><IcPlus width={18} height={18} /> Pesée</button>
             <button className="btn secondaire" onClick={() => allerA('journal')}>Ma journée</button>
@@ -132,7 +132,7 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
 
       <div className="tuiles">
         <Tuile icone={<IcActivite />} couleur="var(--accent)" label="Activité · 7 jours" valeur={`${minutes} min`}
-          detail={`${semaine.length} jour(s) renseigné(s)`} />
+          detail={semaine.length > 1 ? `${semaine.length} jours renseignés` : `${semaine.length} jour renseigné`} />
         <Tuile icone={<IcPas />} couleur="#3a86c8" label="Pas moyens · 7 jours" valeur={pasMoy !== undefined ? num(pasMoy, 0) : ''}
           detail={`objectif ${num(d.profil.objectifPas, 0)}`} jauge={pasMoy !== undefined ? pasMoy / d.profil.objectifPas : undefined} />
         <Tuile icone={<IcGoutte />} couleur="#4aa3c9" label="Eau moyenne · 7 jours" valeur={eauMoy !== undefined ? `${num(eauMoy, 2)} L` : ''}
