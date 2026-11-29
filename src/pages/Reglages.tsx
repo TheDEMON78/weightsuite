@@ -85,7 +85,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
           <label>Taille (cm)
             <input inputMode="decimal" value={p.tailleCm} onChange={(e) => maj({ tailleCm: parseNombre(e.target.value) ?? 0 })} />
           </label>
-          <label>Date de référence (« Variation depuis… »)
+          <label title="Date de départ de la colonne « Variation depuis… »">Date de référence
             <input type="date" value={p.dateReference} onChange={(e) => maj({ dateReference: e.target.value })} />
           </label>
           <label>Début du traitement
