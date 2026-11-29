@@ -2,7 +2,7 @@
 
 Application de **suivi du poids, des menus et du sport**, reprise du classeur LibreOffice
 `suivi-menus-sport.ods` (feuilles « Mesures + courbe » et « Menus + sport »), avec
-**synchronisation cloud (Firebase)** entre le PC, le Mac et le téléphone, et **fonctionnement hors-ligne**.
+**synchronisation cloud (Firebase)** entre le PC, le Mac et le téléphone, et **fonctionnement hors ligne**.
 
 ## Télécharger
 
@@ -35,7 +35,7 @@ Application de **suivi du poids, des menus et du sport**, reprise du classeur Li
 - Liste des objectifs (paliers d'IMC 40 / 35 / 30 / 25 et objectif à long terme), cochés quand ils sont atteints.
 
 ### Menus & sport (feuille « Menus + sport »)
-- Une fiche par jour : petit déjeuner, collations, déjeuner, dîner, eau, minutes par activité (vélo, renforcement, yoga, marche, APA…), total des pas, remarques.
+- Une fiche par jour : petit-déjeuner, collations, déjeuner, dîner, eau, minutes par activité (vélo, renforcement musculaire, yoga, marche, APA…), total des pas, remarques.
 - Navigation jour par jour et bouton **« Copier le jour précédent »** pour les repas.
 - Graphique : minutes d'activité empilées + courbe des pas.
 
@@ -47,7 +47,7 @@ Application de **suivi du poids, des menus et du sport**, reprise du classeur Li
 - **Export CSV** des mesures et du journal (sur Android, via la feuille de partage).
 
 ### Synchronisation
-- Compte par email / mot de passe (le même sur tous les appareils).
+- Compte par e-mail et mot de passe (le même sur tous les appareils).
 - Données stockées dans **Cloud Firestore** et gardées en cache local : l'application fonctionne sans réseau et se resynchronise automatiquement.
 - Mode **sans compte** possible (données uniquement sur l'appareil).
 
