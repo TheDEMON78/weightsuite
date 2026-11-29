@@ -54,8 +54,8 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
         <h2>{edition ? `Modifier la mesure du ${fmtCourt(edition)}` : 'Nouvelle mesure'}</h2>
         <div className="grille-champs">
           <label>Date<input type="date" required value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
-          <label>Masse (kg)<input inputMode="decimal" placeholder="98,2" value={f.masse} onChange={(e) => setF({ ...f, masse: e.target.value })} /></label>
-          <label>Tour de taille (cm)<input inputMode="decimal" placeholder="106,5" value={f.tour} onChange={(e) => setF({ ...f, tour: e.target.value })} /></label>
+          <label>Masse (kg)<input inputMode="decimal" placeholder="100" value={f.masse} onChange={(e) => setF({ ...f, masse: e.target.value })} /></label>
+          <label>Tour de taille (cm)<input inputMode="decimal" placeholder="100" value={f.tour} onChange={(e) => setF({ ...f, tour: e.target.value })} /></label>
         </div>
         <label>Remarques<input placeholder="Photos, autres mensurations, traitement…" value={f.remarque} onChange={(e) => setF({ ...f, remarque: e.target.value })} /></label>
         <div className="actions">
