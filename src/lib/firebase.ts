@@ -67,7 +67,7 @@ export function firebase() {
   if (!cfg) return null;
   const app = initializeApp(cfg);
   const auth = getAuth(app);
-  // Cache local persistant : l'appli fonctionne hors-ligne et resynchronise au retour du réseau.
+  // Cache local persistant : l'appli fonctionne hors ligne et resynchronise au retour du réseau.
   const db = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
     ignoreUndefinedProperties: true,

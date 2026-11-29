@@ -9,13 +9,13 @@ Comptez environ 10 minutes.
 2. **Créer un projet** → nom : `weightsuite` (ou ce que vous voulez).
 3. Google Analytics : **désactivez-le** (inutile ici) → **Créer le projet**.
 
-## 2. Activer la connexion par email
+## 2. Activer la connexion par e-mail
 
 1. Menu de gauche → **Créer** → **Authentication** → **Commencer**.
 2. Onglet **Sign-in method** → **E-mail/Mot de passe** → activez le **premier** interrupteur → **Enregistrer**.
 
 > Le compte lui-même se crée depuis l'application (bouton « Créer un compte »).
-> Utilisez le **même email** sur le PC et le téléphone pour retrouver les mêmes données.
+> Utilisez le **même adresse e-mail** sur le PC et le téléphone pour retrouver les mêmes données.
 
 ## 3. Créer la base de données
 

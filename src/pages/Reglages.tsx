@@ -176,7 +176,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
       <div className="carte formulaire">
         <h2>Compte et synchronisation</h2>
         {compte ? (
-          <p>Connecté : <b>{compte}</b>. Les données sont synchronisées via Firebase et restent disponibles hors-ligne.</p>
+          <p>Connecté : <b>{compte}</b>. Les données sont synchronisées via Firebase et restent disponibles hors ligne.</p>
         ) : (
           <p>Mode local : les données restent sur cet appareil uniquement.</p>
         )}

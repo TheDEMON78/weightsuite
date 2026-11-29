@@ -13,7 +13,7 @@ export function csvMesures(mesures: Mesure[], profil: Profil): string {
   const rows = calculerMesures(mesures, profil);
   return [
     ligne(['Date', 'Masse', `Variation depuis le ${fmtCourt(profil.dateReference)}`, 'Évolution avec le traitement',
-      'Évolution par semaine', 'IMC', 'Tour de taille', 'Remarque']),
+      'Évolution par semaine', 'IMC', 'Tour de taille', 'Remarques']),
     ...rows.map((m) =>
       ligne([fmtCourt(m.date), m.masse, m.variationRef, m.variationTraitement, m.variationSemaine, m.imc, m.tourTaille, m.remarque]),
     ),

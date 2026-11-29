@@ -57,7 +57,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
           <label>Masse (kg)<input inputMode="decimal" placeholder="98,2" value={f.masse} onChange={(e) => setF({ ...f, masse: e.target.value })} /></label>
           <label>Tour de taille (cm)<input inputMode="decimal" placeholder="106,5" value={f.tour} onChange={(e) => setF({ ...f, tour: e.target.value })} /></label>
         </div>
-        <label>Remarque<input placeholder="Photos, autres mensurations, traitement…" value={f.remarque} onChange={(e) => setF({ ...f, remarque: e.target.value })} /></label>
+        <label>Remarques<input placeholder="Photos, autres mensurations, traitement…" value={f.remarque} onChange={(e) => setF({ ...f, remarque: e.target.value })} /></label>
         <div className="actions">
           {edition && <button type="button" className="btn secondaire danger" onClick={() => supprimer(edition)}>Supprimer</button>}
           {edition && <button type="button" className="btn secondaire" onClick={() => (setEdition(null), setF(vide()))}>Annuler</button>}
@@ -85,7 +85,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
                 <th>Par<br /><small>semaine</small></th>
                 <th>IMC</th>
                 <th>Tour de<br /><small>taille</small></th>
-                <th className="col-remarque">Remarque</th>
+                <th className="col-remarque">Remarques</th>
                 <th className="col-suppr"></th>
               </tr>
             </thead>
@@ -124,7 +124,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
           </table>
           {!calc.length && <p className="muted">Aucune mesure.</p>}
         </div>
-        <p className="muted petit-texte">Touchez une ligne pour la modifier.</p>
+        <p className="muted petit-texte">Touchez ou cliquez sur une ligne pour la modifier.</p>
       </div>
 
       <div className="carte">

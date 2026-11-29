@@ -1,7 +1,7 @@
 # WeightSuite
 
 Application de suivi du poids, des menus et du sport, reprise du classeur `suivi-menus-sport.ods`,
-avec **synchronisation cloud (Firebase)** entre le PC et le téléphone et **fonctionnement hors-ligne**.
+avec **synchronisation cloud (Firebase)** entre le PC et le téléphone et **fonctionnement hors ligne**.
 
 ## Branches
 
@@ -15,7 +15,7 @@ Chaque push compile les installeurs et les publie dans **Releases** (`pc-latest`
 
 ## Fonctionnalités
 
-- **Mesures** (feuille « Mesures + courbe ») : masse, tour de taille, remarque ; colonnes calculées
+- **Mesures** (feuille « Mesures + courbe ») : masse, tour de taille, remarques ; colonnes calculées
   *variation depuis la date de référence*, *évolution avec le traitement*, *évolution par semaine*, plus l'**IMC** ;
   courbe poids / tour de taille avec le prochain objectif.
 - **Menus & sport** (feuille « Menus + sport ») : une fiche par jour (repas, eau, minutes par activité, pas, remarques),

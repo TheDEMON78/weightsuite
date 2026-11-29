@@ -8,12 +8,12 @@ import {
 import { analyserConfig, configIntegree, enregistrerConfig, lireConfig } from '../lib/firebase';
 
 const messagesErreur: Record<string, string> = {
-  'auth/invalid-credential': 'Email ou mot de passe incorrect.',
-  'auth/invalid-email': 'Adresse email invalide.',
-  'auth/email-already-in-use': 'Un compte existe déjà avec cet email.',
+  'auth/invalid-credential': 'Adresse e-mail ou mot de passe incorrect.',
+  'auth/invalid-email': 'Adresse e-mail invalide.',
+  'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse e-mail.',
   'auth/weak-password': 'Mot de passe trop court (6 caractères minimum).',
   'auth/network-request-failed': 'Pas de connexion réseau.',
-  'auth/operation-not-allowed': "La connexion par email n'est pas activée dans Firebase (Authentication > Sign-in method).",
+  'auth/operation-not-allowed': "La connexion par e-mail n'est pas activée dans Firebase (Authentication > Sign-in method).",
   'auth/too-many-requests': 'Trop de tentatives, réessayez plus tard.',
 };
 const traduire = (e: unknown) => messagesErreur[(e as { code?: string }).code ?? ''] ?? (e as Error).message;
@@ -87,10 +87,10 @@ export function Connexion({ auth, configurer, modeLocal }: { auth: Auth; configu
 
   const oubli = async () => {
     setErreur('');
-    if (!email) return setErreur("Saisissez d'abord votre email.");
+    if (!email) return setErreur("Saisissez d'abord votre adresse e-mail.");
     try {
       await sendPasswordResetEmail(auth, email.trim());
-      setInfo('Email de réinitialisation envoyé.');
+      setInfo('E-mail de réinitialisation envoyé.');
     } catch (e) {
       setErreur(traduire(e));
     }
@@ -103,7 +103,7 @@ export function Connexion({ auth, configurer, modeLocal }: { auth: Auth; configu
         <h1>WeightSuite</h1>
         <p className="muted">Suivi du poids, des menus et du sport — synchronisé entre vos appareils.</p>
         <div className="separateur" />
-        <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label>Adresse e-mail<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Mot de passe<input type="password" autoComplete={creation ? 'new-password' : 'current-password'} required minLength={6} value={mdp} onChange={(e) => setMdp(e.target.value)} /></label>
         {erreur && <p className="erreur">{erreur}</p>}
         {info && <p className="bon">{info}</p>}
