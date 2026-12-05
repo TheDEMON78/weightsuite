@@ -219,7 +219,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px; }
 
 /* ============ Formulaires ============ */
 .formulaire { display: flex; flex-direction: column; gap: 12px; }
-.formulaire label { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; font-weight: 550; color: var(--muted); }
+.formulaire label { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; font-weight: 550; color: var(--muted); text-align: center; }
 .grille-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
 /* Même hauteur pour tous les champs d'une ligne (les champs date sont plus hauts par défaut) */
 .grille-champs input:not([type='color']) { height: 44px; }
@@ -401,6 +401,5 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
     var(--bg);
 }
 .accueil-carte { width: 100%; max-width: 420px; text-align: center; padding: 28px 24px; }
-.accueil-carte label { text-align: left; }
 .logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 20px; box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 35%, transparent); }
 .separateur { border-top: 1px solid var(--border); margin: 4px 0; }
