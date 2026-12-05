@@ -47,6 +47,7 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
 
   const changer = (k: keyof Formulaire, v: string) => {
     if (k === 'date') {
+      if (moisDe(v) <= courant) setMois(moisDe(v));
       const n = parDate.get(v);
       setF(n ? versFormulaire(n) : vide(v));
       setModifie(false);

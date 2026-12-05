@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { totalActivite } from '../lib/calc';
 import { today } from '../lib/dates';
 import { decalerMois as decaler, joursDuMois, moisDe, nomMois } from '../lib/mois';
@@ -8,9 +8,18 @@ import { GraphiqueActivite } from './Graphiques';
 import { IcDroite, IcGauche } from './Icones';
 
 /** Sport et pas d'un mois calendaire, avec navigation mois par mois (mois en cours par défaut). */
-export function ActiviteMensuelle({ journees, profil, action }: { journees: Journee[]; profil: Profil; action?: ReactNode }) {
+export function ActiviteMensuelle({ journees, profil, action, jour }: {
+  journees: Journee[];
+  profil: Profil;
+  action?: ReactNode;
+  /** Jour sélectionné ailleurs sur la page : le graphique se place sur son mois. */
+  jour?: string;
+}) {
   const courant = moisDe(today());
-  const [mois, setMois] = useState(courant);
+  const [mois, setMois] = useState(() => (jour && moisDe(jour) < courant ? moisDe(jour) : courant));
+  useEffect(() => {
+    if (jour) setMois(moisDe(jour) < courant ? moisDe(jour) : courant);
+  }, [jour, courant]);
   const premier = useMemo(
     () => journees.reduce((min, j) => (moisDe(j.date) < min ? moisDe(j.date) : min), courant),
     [journees, courant],
