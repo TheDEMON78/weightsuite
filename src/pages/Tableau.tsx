@@ -39,7 +39,7 @@ function Tuile({ icone, couleur, label, valeur, detail, jauge }: {
   );
 }
 
-export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'journal') => void }) {
+export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'menus' | 'sport') => void }) {
   const [periode, setPeriode] = useState<Periode>('tout');
   const calc = calculerMesures(d.mesures, d.profil);
   const r = resumer(calc, d.profil);
@@ -67,7 +67,8 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
           <p className="muted">Ajoutez une première pesée, remplissez votre journée ou importez votre classeur .ods depuis <b>Réglages</b>.</p>
           <div className="actions centre">
             <button className="btn" onClick={() => allerA('mesures')}><IcPlus width={18} height={18} /> Pesée</button>
-            <button className="btn secondaire" onClick={() => allerA('journal')}>Ma journée</button>
+            <button className="btn secondaire" onClick={() => allerA('menus')}>Mes menus</button>
+            <button className="btn secondaire" onClick={() => allerA('sport')}>Mon sport</button>
           </div>
         </div>
       )}
@@ -142,7 +143,7 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'jo
       </div>
 
       <ActiviteMensuelle journees={d.journees} profil={d.profil}
-        action={<button className="btn petit secondaire" onClick={() => allerA('journal')}>Ma journée</button>} />
+        action={<button className="btn petit secondaire" onClick={() => allerA('sport')}>Mon sport</button>} />
     </div>
   );
 }

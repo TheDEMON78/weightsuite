@@ -73,6 +73,22 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
       )}
 
       <div className="carte">
+        <h2><IcCible width={18} height={18} className="titre-icone" /> Objectifs</h2>
+        <ul className="objectifs">
+          {[...d.profil.objectifs].sort((a, b) => b.poids - a.poids).map((o) => {
+            const atteint = calc.some((m) => m.masse !== undefined && m.masse < o.poids);
+            return (
+              <li key={o.id} className={atteint ? 'atteint' : ''}>
+                <span className="objectif-puce">{atteint && <IcCoche width={14} height={14} />}</span>
+                <span className="objectif-nom">{o.label}</span>
+                <b>{num(o.poids)} kg</b>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="carte">
         <h2>Historique</h2>
         <div className="tableau-defilant">
           <table className="tableau">
@@ -127,21 +143,6 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
         <p className="muted petit-texte">Touchez ou cliquez sur une ligne pour la modifier.</p>
       </div>
 
-      <div className="carte">
-        <h2><IcCible width={18} height={18} className="titre-icone" /> Objectifs</h2>
-        <ul className="objectifs">
-          {[...d.profil.objectifs].sort((a, b) => b.poids - a.poids).map((o) => {
-            const atteint = calc.some((m) => m.masse !== undefined && m.masse < o.poids);
-            return (
-              <li key={o.id} className={atteint ? 'atteint' : ''}>
-                <span className="objectif-puce">{atteint && <IcCoche width={14} height={14} />}</span>
-                <span className="objectif-nom">{o.label}</span>
-                <b>{num(o.poids)} kg</b>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
     </div>
   );
 }
