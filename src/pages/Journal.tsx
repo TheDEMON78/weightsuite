@@ -220,7 +220,7 @@ export function Journal({ d, repo, mode, date, setDate }: Props) {
         <button className="btn" onClick={enregistrer} disabled={!modifie}>{mode === 'menus' ? 'Enregistrer les menus' : 'Enregistrer le sport'}</button>
       </div>
 
-      {mode === 'sport' && d.journees.length > 0 && <ActiviteMensuelle journees={d.journees} profil={d.profil} />}
+      {mode === 'sport' && d.journees.length > 0 && <ActiviteMensuelle journees={d.journees} profil={d.profil} jour={date} />}
 
       <div className="carte">
         <h2>Historique</h2>
