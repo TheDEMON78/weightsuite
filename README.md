@@ -40,6 +40,12 @@ Application de **suivi du poids, des menus et du sport**, reprise du classeur Li
 - Remarques du jour communes aux deux onglets ; le jour choisi est conservé en passant de l'un à l'autre.
 - Graphique par mois calendaire : minutes d'activité empilées + courbe des pas, navigation vers les mois précédents.
 
+### Sommeil
+- Une ligne par nuit : fréquence cardiaque moyenne (bpm), durée de la nuit, score de sommeil, sommeil profond,
+  sommeil paradoxal, éveil nocturne. Durées saisies au format 7h30, 07:30 ou en minutes.
+- **Import dédié** (.ods ou .csv) avec ces colonnes, depuis l'onglet Sommeil ; export CSV dans Réglages.
+- Graphique par mois : phases empilées (profond, paradoxal, léger), score et fréquence cardiaque ; tableau des nuits du mois.
+
 ### Réglages
 - Taille, date de référence, date de début du traitement, objectifs d'eau et de pas.
 - Objectifs de poids recalculables depuis la taille ou libres.
@@ -80,6 +86,7 @@ Les installeurs construits ensuite contiennent la configuration. Sans elle, l'ap
 ```
 users/{uid}/mesures/{AAAA-MM-JJ}   date, masse, tourTaille, remarque
 users/{uid}/journal/{AAAA-MM-JJ}   date, repas{…}, eau, activites{…}, pas, remarques
+users/{uid}/sommeil/{AAAA-MM-JJ}   date, fc, duree, score, profond, paradoxal, eveil (durées en minutes)
 users/{uid}/meta/profil            taille, dates de référence, objectifs, activités, repas
 ```
 
