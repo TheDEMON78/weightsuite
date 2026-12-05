@@ -1,3 +1,4 @@
+import '../lib/canvas';
 import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BarElement,
