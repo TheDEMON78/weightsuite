@@ -243,6 +243,12 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 .actions.centre { justify-content: center; margin-top: 8px; }
 .ligne-liste { display: flex; gap: 8px; align-items: center; }
 .ligne-liste input.court { width: 90px; flex: none; }
+/* Couleurs des courbes (Réglages) */
+.groupe-couleurs { display: flex; flex-direction: column; gap: 6px; }
+.grille-couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
+.ligne-couleur { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ligne-couleur input[type='color'] { width: 40px; height: 32px; border-radius: 8px; }
+.ligne-couleur span { flex: 1; }
 .encart { background: var(--surface-2); border-radius: var(--radius-s); padding: 14px; }
 
 /* Eau */

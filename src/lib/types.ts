@@ -39,6 +39,20 @@ export interface Objectif {
   poids: number;
 }
 
+/** Courbes dont la couleur est réglable dans Réglages. */
+export const COURBES = [
+  { cle: 'masse', label: 'Masse', groupe: 'Poids' },
+  { cle: 'tourTaille', label: 'Tour de taille', groupe: 'Poids' },
+  { cle: 'objectif', label: 'Objectif', groupe: 'Poids' },
+  { cle: 'pas', label: 'Pas', groupe: 'Sport' },
+  { cle: 'score', label: 'Score de sommeil', groupe: 'Sommeil' },
+  { cle: 'fc', label: 'Fréquence cardiaque', groupe: 'Sommeil' },
+  { cle: 'profond', label: 'Sommeil profond', groupe: 'Sommeil' },
+  { cle: 'paradoxal', label: 'Sommeil paradoxal', groupe: 'Sommeil' },
+  { cle: 'leger', label: 'Léger et autres', groupe: 'Sommeil' },
+] as const;
+export type CleCouleur = (typeof COURBES)[number]['cle'];
+
 export interface Profil {
   tailleCm: number;
   dateReference: string; // date de départ pour « Variation depuis… »
@@ -48,6 +62,8 @@ export interface Profil {
   activites: { id: string; label: string; couleur: string }[];
   objectifEau: number;
   objectifPas: number;
+  /** Couleurs des courbes choisies par l'utilisateur (sinon couleurs du thème). */
+  couleurs?: Partial<Record<CleCouleur, string>>;
 }
 
 export const REPAS_DEFAUT = [

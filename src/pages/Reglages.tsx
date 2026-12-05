@@ -3,7 +3,8 @@ import { csvJournal, csvMesures, csvSommeil, telecharger } from '../lib/exportCs
 import { num, parseNombre } from '../lib/format';
 import { importerOds, type ResultatImport } from '../lib/odsImport';
 import type { Repo } from '../lib/repo';
-import { objectifsDepuisTaille, type Profil } from '../lib/types';
+import { COURBES, objectifsDepuisTaille, type CleCouleur, type Profil } from '../lib/types';
+import { couleursParDefaut } from '../components/Graphiques';
 import type { Donnees } from '../lib/useDonnees';
 import { appliquerTheme, lireTheme, type Theme } from '../lib/theme';
 import { IcAuto, IcCroix, IcExporter, IcImporter, IcLune, IcSoleil, IcSortie } from '../components/Icones';
@@ -26,6 +27,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
   const [imp, setImp] = useState<ResultatImport | null>(null);
   const [etat, setEtat] = useState('');
   const fichier = useRef<HTMLInputElement>(null);
+  const defauts = couleursParDefaut();
   const [theme, setTheme] = useState<Theme>(lireTheme());
   const choisirTheme = (t: Theme) => {
     setTheme(t);
@@ -128,6 +130,40 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
           </div>
         ))}
         <button className="btn petit secondaire" onClick={() => maj({ activites: [...p.activites, { id: nouvelId(), label: 'Natation', couleur: '#4aa3a2' }] })}>+ Activité</button>
+      </div>
+
+      <div className="carte formulaire">
+        <div className="ligne-entre">
+          <h2>Couleurs des courbes</h2>
+          {p.couleurs && Object.keys(p.couleurs).length > 0 && (
+            <button className="btn petit secondaire" onClick={() => maj({ couleurs: {} })}>Tout remettre par défaut</button>
+          )}
+        </div>
+        {(['Poids', 'Sport', 'Sommeil'] as const).map((g) => (
+          <div key={g} className="groupe-couleurs">
+            <div className="stat-label">{g}</div>
+            <div className="grille-couleurs">
+              {COURBES.filter((c) => c.groupe === g).map((c) => {
+                const perso = p.couleurs?.[c.cle as CleCouleur];
+                const valeur = perso || defauts[c.cle as CleCouleur];
+                return (
+                  <div key={c.cle} className="ligne-couleur">
+                    <input type="color" value={valeur} aria-label={`Couleur : ${c.label}`}
+                      onChange={(e) => maj({ couleurs: { ...(p.couleurs ?? {}), [c.cle]: e.target.value } })} />
+                    <span>{c.label}</span>
+                    {perso && (
+                      <button className="btn lien petit-texte" onClick={() => {
+                        const { [c.cle as CleCouleur]: _retire, ...reste } = p.couleurs ?? {};
+                        maj({ couleurs: reste });
+                      }}>Par défaut</button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <p className="muted petit-texte">Les couleurs des activités sportives se règlent dans « Activités suivies ».</p>
       </div>
 
       <div className="carte formulaire">
