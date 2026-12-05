@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
-import { firebase } from './lib/firebase';
+import { firebase, synchroniserMaintenant } from './lib/firebase';
 import { repoFirestore, repoLocal, type Repo } from './lib/repo';
 import { useDonnees } from './lib/useDonnees';
 import { today } from './lib/dates';
@@ -11,7 +11,7 @@ import { Reglages } from './pages/Reglages';
 import { Tableau } from './pages/Tableau';
 import { Sommeil } from './pages/Sommeil';
 import { IcAccueil, IcActivite, IcAppareil, IcLune, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
-import { toastErreur, ZoneToast } from './components/Toast';
+import { toast, toastErreur, ZoneToast } from './components/Toast';
 import { appliquerTheme } from './lib/theme';
 import '@fontsource-variable/inter';
 
@@ -79,6 +79,7 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
   // Jour sélectionné, partagé entre les onglets Menus et Sport
   const [jour, setJour] = useState(today());
   const [enLigne, setEnLigne] = useState(navigator.onLine);
+  const [synchro, setSynchro] = useState(false);
   useEffect(() => {
     const maj = () => setEnLigne(navigator.onLine);
     addEventListener('online', maj);
@@ -113,10 +114,20 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
             </button>
           ))}
         </nav>
-        <div className={`etat-synchro ${repo.nom === 'local' ? '' : enLigne ? 'ok' : 'horsligne'}`} title={compte ?? 'Données sur cet appareil'}>
+        <button
+          className={`etat-synchro ${repo.nom === 'local' ? '' : enLigne ? 'ok' : 'horsligne'} ${synchro ? 'tourne' : ''}`}
+          title={repo.nom === 'local' ? 'Données sur cet appareil' : `${compte ?? ''} — toucher pour synchroniser maintenant`}
+          disabled={repo.nom === 'local' || synchro}
+          onClick={async () => {
+            setSynchro(true);
+            const ok = await synchroniserMaintenant().finally(() => setSynchro(false));
+            if (ok) toast('Données synchronisées');
+            else toastErreur(navigator.onLine ? 'Synchronisation en cours… elle se terminera en arrière-plan.' : 'Pas de connexion : la synchronisation reprendra au retour du réseau.');
+          }}
+        >
           {repo.nom === 'local' ? <IcAppareil width={15} height={15} /> : enLigne ? <IcNuage width={15} height={15} /> : <IcHorsLigne width={15} height={15} />}
-          <span>{repo.nom === 'local' ? 'Local' : enLigne ? 'Synchronisé' : 'Hors ligne'}</span>
-        </div>
+          <span>{repo.nom === 'local' ? 'Local' : synchro ? 'Synchronisation…' : enLigne ? 'Synchronisé' : 'Hors ligne'}</span>
+        </button>
       </header>
       <main key={page} className="fondu">
         {d.erreur && <div className="carte erreur">Erreur de synchronisation : {d.erreur}</div>}
