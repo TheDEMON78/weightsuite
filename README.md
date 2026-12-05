@@ -34,10 +34,11 @@ Application de **suivi du poids, des menus et du sport**, reprise du classeur Li
 - Courbe poids + tour de taille, avec la ligne du prochain objectif.
 - Liste des objectifs (paliers d'IMC 40 / 35 / 30 / 25 et objectif à long terme), cochés quand ils sont atteints.
 
-### Menus & sport (feuille « Menus + sport »)
-- Une fiche par jour : petit-déjeuner, collations, déjeuner, dîner, eau, minutes par activité (vélo, renforcement musculaire, yoga, marche, APA…), total des pas, remarques.
-- Navigation jour par jour et bouton **« Copier le jour précédent »** pour les repas.
-- Graphique : minutes d'activité empilées + courbe des pas.
+### Menus et Sport (feuille « Menus + sport », en deux onglets)
+- **Menus** : petit-déjeuner, collations, déjeuner, dîner et eau, avec le bouton **« Copier le jour précédent »**.
+- **Sport** : minutes par activité (vélo, renforcement musculaire, yoga, marche, APA…) et total des pas.
+- Remarques du jour communes aux deux onglets ; le jour choisi est conservé en passant de l'un à l'autre.
+- Graphique par mois calendaire : minutes d'activité empilées + courbe des pas, navigation vers les mois précédents.
 
 ### Réglages
 - Taille, date de référence, date de début du traitement, objectifs d'eau et de pas.
