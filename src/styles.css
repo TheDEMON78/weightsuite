@@ -310,6 +310,7 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 .chip { display: inline-flex; align-items: center; gap: 3px; font-size: 0.74rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
 .jour-repas { font-size: 0.84rem; display: grid; gap: 3px; }
 .jour-repas > div { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.jour-activites { display: flex; flex-wrap: wrap; gap: 4px; }
 .jour-remarque { font-size: 0.8rem; color: var(--warn); font-weight: 500; }
 
 /* ============ Tableaux ============ */

@@ -3,23 +3,25 @@ import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { firebase } from './lib/firebase';
 import { repoFirestore, repoLocal, type Repo } from './lib/repo';
 import { useDonnees } from './lib/useDonnees';
+import { today } from './lib/dates';
 import { ConfigFirebase, Connexion } from './pages/Accueil';
 import { Journal } from './pages/Journal';
 import { Mesures } from './pages/Mesures';
 import { Reglages } from './pages/Reglages';
 import { Tableau } from './pages/Tableau';
-import { IcAccueil, IcAppareil, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
+import { IcAccueil, IcActivite, IcAppareil, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
 import { ZoneToast } from './components/Toast';
 import { appliquerTheme } from './lib/theme';
 import '@fontsource-variable/inter';
 
 appliquerTheme();
 
-type Page = 'tableau' | 'mesures' | 'journal' | 'reglages';
+type Page = 'tableau' | 'mesures' | 'menus' | 'sport' | 'reglages';
 const PAGES: { id: Page; label: string; icone: JSX.Element }[] = [
   { id: 'tableau', label: 'Accueil', icone: <IcAccueil /> },
   { id: 'mesures', label: 'Mesures', icone: <IcBalance /> },
-  { id: 'journal', label: 'Menus & sport', icone: <IcRepas /> },
+  { id: 'menus', label: 'Menus', icone: <IcRepas /> },
+  { id: 'sport', label: 'Sport', icone: <IcActivite /> },
   { id: 'reglages', label: 'Réglages', icone: <IcReglages /> },
 ];
 
@@ -72,6 +74,8 @@ export default function App() {
 function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; compte?: string; deconnecter: () => void; changerConfig: () => void }) {
   const [page, setPage] = useState<Page>('tableau');
   const d = useDonnees(repo);
+  // Jour sélectionné, partagé entre les onglets Menus et Sport
+  const [jour, setJour] = useState(today());
   const [enLigne, setEnLigne] = useState(navigator.onLine);
   useEffect(() => {
     const maj = () => setEnLigne(navigator.onLine);
@@ -107,8 +111,8 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
           <Tableau d={d} allerA={setPage} />
         ) : page === 'mesures' ? (
           <Mesures d={d} repo={repo} />
-        ) : page === 'journal' ? (
-          <Journal d={d} repo={repo} />
+        ) : page === 'menus' || page === 'sport' ? (
+          <Journal d={d} repo={repo} mode={page} date={jour} setDate={setJour} />
         ) : (
           <Reglages d={d} repo={repo} compte={compte} deconnecter={deconnecter} changerConfig={changerConfig} version={__APP_VERSION__} />
         )}
