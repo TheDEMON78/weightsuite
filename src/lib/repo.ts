@@ -36,6 +36,23 @@ const avecProfilDefaut = (p: Partial<Profil> | undefined): Profil => {
   return { ...profil, repas: corriger(profil.repas)!, activites: corriger(profil.activites)! };
 };
 
+/**
+ * Erreur d'écriture ou de lecture côté Firestore : on la signale à l'interface (au lieu de l'ignorer)
+ * pour que l'utilisateur sache que ses données ne partent pas vers le cloud.
+ */
+export function messageErreurFirestore(e: unknown, quoi: string): string {
+  const code = (e as { code?: string }).code ?? '';
+  if (code.includes('permission-denied'))
+    return `Synchronisation refusée (${quoi}) : vérifiez les règles Firestore (voir FIREBASE.md).`;
+  if (code.includes('resource-exhausted')) return `Quota Firebase dépassé (${quoi}) : réessayez plus tard.`;
+  if (code.includes('unauthenticated')) return 'Session expirée : reconnectez-vous.';
+  return `Synchronisation impossible (${quoi}) : ${(e as Error).message ?? e}`;
+}
+const signaler = (e: unknown, quoi: string) =>
+  window.dispatchEvent(new CustomEvent('ws-erreur-synchro', { detail: messageErreurFirestore(e, quoi) }));
+
+const NOMS: Record<Collection, string> = { mesures: 'mesures', journal: 'menus et sport', sommeil: 'sommeil' };
+
 /** Firestore : users/{uid}/mesures|journal|sommeil/{date}, users/{uid}/meta/profil */
 export function repoFirestore(db: Firestore, uid: string): Repo {
   const col = (c: Collection) => collection(db, 'users', uid, c);
@@ -46,28 +63,32 @@ export function repoFirestore(db: Firestore, uid: string): Repo {
       return onSnapshot(
         col(c),
         (snap) => cb(snap.docs.map((d) => d.data() as never)),
-        (e) => erreur?.(e),
+        (e) => {
+          erreur?.(e);
+          signaler(e, NOMS[c]);
+        },
       );
     },
     async ecrire(c, d) {
       // Pas d'await sur le serveur : l'écriture locale suffit, la synchro se fait en arrière-plan.
-      void setDoc(doc(col(c), d.id), { ...d, updatedAt: Date.now() });
+      setDoc(doc(col(c), d.id), { ...d, updatedAt: Date.now() }).catch((e) => signaler(e, NOMS[c]));
     },
     async ecrireLot(c, docs) {
       for (let i = 0; i < docs.length; i += 400) {
         const b = writeBatch(db);
         for (const d of docs.slice(i, i + 400)) b.set(doc(col(c), d.id), { ...d, updatedAt: Date.now() });
-        await b.commit();
+        // Comme pour une écriture simple : pas d'attente du serveur (fonctionne hors ligne).
+        b.commit().catch((e) => signaler(e, NOMS[c]));
       }
     },
     async supprimer(c, id) {
-      void deleteDoc(doc(col(c), id));
+      deleteDoc(doc(col(c), id)).catch((e) => signaler(e, NOMS[c]));
     },
     ecouterProfil(cb) {
-      return onSnapshot(profilRef, (s) => cb(avecProfilDefaut(s.data() as Partial<Profil>)));
+      return onSnapshot(profilRef, (s) => cb(avecProfilDefaut(s.data() as Partial<Profil>)), (e) => signaler(e, 'réglages'));
     },
     async ecrireProfil(p) {
-      void setDoc(profilRef, p);
+      setDoc(profilRef, p).catch((e) => signaler(e, 'réglages'));
     },
   };
 }

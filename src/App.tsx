@@ -11,7 +11,7 @@ import { Reglages } from './pages/Reglages';
 import { Tableau } from './pages/Tableau';
 import { Sommeil } from './pages/Sommeil';
 import { IcAccueil, IcActivite, IcAppareil, IcLune, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
-import { ZoneToast } from './components/Toast';
+import { toastErreur, ZoneToast } from './components/Toast';
 import { appliquerTheme } from './lib/theme';
 import '@fontsource-variable/inter';
 
@@ -88,6 +88,19 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
+  // Erreurs de synchronisation Firestore (règles, quota, session) : message visible
+  useEffect(() => {
+    let dernier = '';
+    const f = (e: Event) => {
+      const m = (e as CustomEvent<string>).detail;
+      if (m === dernier) return; // évite d'afficher dix fois la même erreur
+      dernier = m;
+      setTimeout(() => (dernier = ''), 10000);
+      toastErreur(m);
+    };
+    window.addEventListener('ws-erreur-synchro', f);
+    return () => window.removeEventListener('ws-erreur-synchro', f);
+  }, []);
 
   return (
     <div className="appli">
