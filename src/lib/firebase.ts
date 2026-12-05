@@ -1,6 +1,10 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import {
+  connectFirestoreEmulator,
+  disableNetwork,
+  enableNetwork,
+  waitForPendingWrites,
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -72,6 +76,59 @@ export function firebase() {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
     ignoreUndefinedProperties: true,
   });
+  // Tests uniquement : émulateurs Firebase locaux (variable absente des builds normaux)
+  const emu = import.meta.env.VITE_FIREBASE_EMULATEUR;
+  if (emu) {
+    connectAuthEmulator(auth, `http://${emu}:9099`, { disableWarnings: true });
+    connectFirestoreEmulator(db, emu, 8080);
+  }
   instance = { app, auth, db };
+  surveillerReprise();
   return instance;
+}
+
+let enCours: Promise<void> | null = null;
+
+/**
+ * Force Firestore à rouvrir sa connexion. Sur téléphone, quand l'appli passe en arrière-plan,
+ * Android met la WebView en pause et la connexion temps réel peut mourir sans que Firestore
+ * s'en aperçoive : au retour, les données saisies sur un autre appareil n'arrivaient plus
+ * avant un redémarrage. Couper puis rétablir le réseau relance l'écoute et récupère les
+ * changements. Les écritures en attente sont conservées et envoyées à la reconnexion.
+ */
+export function reconnecter(): Promise<void> {
+  if (!instance) return Promise.resolve();
+  if (enCours) return enCours;
+  const { db } = instance;
+  enCours = disableNetwork(db)
+    .then(() => enableNetwork(db))
+    .finally(() => {
+      enCours = null;
+    });
+  return enCours;
+}
+
+/** Reconnexion manuelle : renvoie true si tout est envoyé au serveur (attente max. 8 s). */
+export async function synchroniserMaintenant(): Promise<boolean> {
+  if (!instance) return false;
+  await reconnecter();
+  const delai = new Promise<boolean>((r) => setTimeout(() => r(false), 8000));
+  return Promise.race([waitForPendingWrites(instance.db).then(() => true), delai]);
+}
+
+/** Reconnexion automatique au retour au premier plan, au retour du réseau, ou au retour sur la fenêtre. */
+function surveillerReprise() {
+  let cacheDepuis = 0;
+  let quitteeDepuis = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') cacheDepuis = Date.now();
+    else if (cacheDepuis && Date.now() - cacheDepuis > 2000) void reconnecter();
+  });
+  window.addEventListener('online', () => void reconnecter());
+  window.addEventListener('pageshow', (e) => e.persisted && void reconnecter());
+  // PC/Mac : fenêtre laissée de côté un moment (ou ordinateur sorti de veille)
+  window.addEventListener('blur', () => (quitteeDepuis = Date.now()));
+  window.addEventListener('focus', () => {
+    if (quitteeDepuis && Date.now() - quitteeDepuis > 30000) void reconnecter();
+  });
 }

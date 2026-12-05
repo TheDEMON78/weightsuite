@@ -94,6 +94,11 @@ button { font-family: inherit; }
   padding: 5px 11px; border-radius: 99px; background: var(--surface-2);
 }
 .etat-synchro.ok { color: var(--bon); background: var(--bon-soft); }
+button.etat-synchro { border: 0; font-family: inherit; cursor: pointer; }
+button.etat-synchro:disabled { cursor: default; }
+button.etat-synchro:not(:disabled):hover { filter: brightness(0.95); }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.etat-synchro.tourne svg { animation: tourne 1s linear infinite; }
 .etat-synchro.horsligne { color: var(--warn); }
 @media (max-width: 1100px) and (min-width: 761px) { .onglets button { padding: 8px 9px; gap: 6px; } .marque span { display: none; } }
 main { max-width: 1180px; margin: 0 auto; padding: 24px; }
