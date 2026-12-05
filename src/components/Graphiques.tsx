@@ -196,7 +196,7 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
       tooltip: {
         ...b.plugins.tooltip,
         callbacks: {
-          title: (items) => fmtJour(String(items[0].label)),
+          title: (items) => (items.length ? fmtJour(String(items[0].label)) : ''),
           label: (i) => ` ${i.dataset.label?.startsWith('Objectif') ? 'Objectif' : i.dataset.label} : ${num(i.parsed.y)} ${i.dataset.yAxisID === 'y2' ? 'cm' : 'kg'}`,
         },
       },
@@ -278,7 +278,7 @@ export function GraphiqueActivite({ dates, journees, profil }: { dates: string[]
         ...b.plugins.tooltip,
         filter: (i) => i.parsed.y !== 0 && i.parsed.y !== null,
         callbacks: {
-          title: (items) => fmtJour(String(items[0].label)),
+          title: (items) => (items.length ? fmtJour(String(items[0].label)) : ''),
           label: (i) => ` ${i.dataset.label} : ${num(i.parsed.y, 0)} ${i.dataset.label === 'Pas' ? 'pas' : 'min'}`,
         },
       },
@@ -340,6 +340,7 @@ export function GraphiqueSommeil({ dates, nuits }: { dates: string[]; nuits: Nui
         filter: (i) => i.parsed.y !== null && i.parsed.y !== 0,
         callbacks: {
           title: (items) => {
+            if (!items.length) return '';
             const n = parDate.get(String(items[0].label));
             return `${fmtJour(String(items[0].label))}${n?.duree !== undefined ? ` · ${heures(n.duree / 60)}` : ''}`;
           },
