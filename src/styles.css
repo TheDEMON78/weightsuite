@@ -95,6 +95,7 @@ button { font-family: inherit; }
 }
 .etat-synchro.ok { color: var(--bon); background: var(--bon-soft); }
 .etat-synchro.horsligne { color: var(--warn); }
+@media (max-width: 1100px) and (min-width: 761px) { .onglets button { padding: 8px 9px; gap: 6px; } .marque span { display: none; } }
 main { max-width: 1180px; margin: 0 auto; padding: 24px; }
 .page { display: flex; flex-direction: column; gap: 16px; }
 .sous-titre { margin: 0; color: var(--muted); font-weight: 500; }
@@ -109,8 +110,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px; }
     border-top: 1px solid var(--border);
     padding: 6px 8px max(8px, env(safe-area-inset-bottom)); justify-content: space-around;
   }
-  .onglets button { flex-direction: column; gap: 3px; padding: 6px 2px; font-size: 0.7rem; flex: 1; border-radius: 14px; }
-  .onglets button svg { width: 54px; height: 30px; padding: 4px 16px; border-radius: 99px; box-sizing: border-box; transition: background 0.15s; }
+  .onglets button { flex-direction: column; gap: 3px; padding: 6px 0; font-size: 0.66rem; flex: 1; min-width: 0; border-radius: 14px; }
+  .onglets button svg { width: 48px; height: 30px; padding: 4px 13px; border-radius: 99px; box-sizing: border-box; transition: background 0.15s; }
   .onglets button:hover { background: none; }
   .onglets button.actif { background: none; }
   .onglets button.actif svg { background: var(--accent-soft); }
@@ -329,6 +330,7 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 .tableau .remarque { min-width: 200px; color: var(--muted); font-size: 0.84rem; text-align: left; white-space: normal; }
 .tableau th.col-remarque { text-align: left; }
 .tableau .ligne-remarque { display: none; }
+.entete-court { display: none; }
 .pilule { display: inline-block; min-width: 46px; text-align: center; padding: 1px 8px; border-radius: 99px; font-weight: 600; font-size: 0.82rem; background: var(--surface-2); }
 .pilule.bon { background: var(--bon-soft); color: var(--bon); }
 .pilule.mauvais { background: var(--mauvais-soft); color: var(--mauvais); }
@@ -342,6 +344,8 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
   .tableau .col-remarque, .tableau .col-suppr { display: none; }
   .tableau tr.a-remarque td { border-bottom: 0; padding-bottom: 2px; }
   .tableau .ligne-remarque { display: table-row; }
+  .entete-long { display: none; }
+  .entete-court { display: inline; }
   .tableau .ligne-remarque td { white-space: normal; text-align: left; font-size: 0.78rem; color: var(--muted); padding: 0 8px 9px; }
   .pilule { min-width: 0; padding: 1px 5px; font-size: 0.76rem; }
 }

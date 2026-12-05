@@ -1,6 +1,7 @@
 import { calculerMesures } from './calc';
 import { fmtCourt } from './dates';
-import type { Journee, Mesure, Profil } from './types';
+import type { Journee, Mesure, Nuit, Profil } from './types';
+import { dureeChamp } from './sommeil';
 
 const cel = (v: unknown) => {
   if (v === undefined || v === null) return '';
@@ -48,4 +49,15 @@ export async function telecharger(nom: string, contenu: string) {
   a.download = nom;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function csvSommeil(nuits: Nuit[]): string {
+  const triees = [...nuits].sort((a, b) => a.date.localeCompare(b.date));
+  return [
+    ligne(['Date', 'Fréquence cardiaque moyenne (bpm)', 'Durée de la nuit', 'Score de sommeil', 'Sommeil profond',
+      'Sommeil paradoxal', 'Éveil nocturne']),
+    ...triees.map((n) =>
+      ligne([fmtCourt(n.date), n.fc, dureeChamp(n.duree), n.score, dureeChamp(n.profond), dureeChamp(n.paradoxal), dureeChamp(n.eveil)]),
+    ),
+  ].join('\r\n');
 }

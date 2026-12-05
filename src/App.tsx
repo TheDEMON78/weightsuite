@@ -9,19 +9,21 @@ import { Journal } from './pages/Journal';
 import { Mesures } from './pages/Mesures';
 import { Reglages } from './pages/Reglages';
 import { Tableau } from './pages/Tableau';
-import { IcAccueil, IcActivite, IcAppareil, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
+import { Sommeil } from './pages/Sommeil';
+import { IcAccueil, IcActivite, IcAppareil, IcLune, IcBalance, IcHorsLigne, IcNuage, IcRepas, IcReglages } from './components/Icones';
 import { ZoneToast } from './components/Toast';
 import { appliquerTheme } from './lib/theme';
 import '@fontsource-variable/inter';
 
 appliquerTheme();
 
-type Page = 'tableau' | 'mesures' | 'menus' | 'sport' | 'reglages';
+type Page = 'tableau' | 'mesures' | 'menus' | 'sport' | 'sommeil' | 'reglages';
 const PAGES: { id: Page; label: string; icone: JSX.Element }[] = [
   { id: 'tableau', label: 'Accueil', icone: <IcAccueil /> },
   { id: 'mesures', label: 'Mesures', icone: <IcBalance /> },
   { id: 'menus', label: 'Menus', icone: <IcRepas /> },
   { id: 'sport', label: 'Sport', icone: <IcActivite /> },
+  { id: 'sommeil', label: 'Sommeil', icone: <IcLune /> },
   { id: 'reglages', label: 'Réglages', icone: <IcReglages /> },
 ];
 
@@ -90,7 +92,7 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
   return (
     <div className="appli">
       <header className="entete">
-        <div className="marque"><img src="./icon.svg" alt="" /> WeightSuite</div>
+        <div className="marque"><img src="./icon.svg" alt="" /> <span>WeightSuite</span></div>
         <nav className="onglets">
           {PAGES.map((p) => (
             <button key={p.id} className={page === p.id ? 'actif' : ''} onClick={() => setPage(p.id)} aria-current={page === p.id ? 'page' : undefined}>
@@ -111,6 +113,8 @@ function Coquille({ repo, compte, deconnecter, changerConfig }: { repo: Repo; co
           <Tableau d={d} allerA={setPage} />
         ) : page === 'mesures' ? (
           <Mesures d={d} repo={repo} />
+        ) : page === 'sommeil' ? (
+          <Sommeil d={d} repo={repo} />
         ) : page === 'menus' || page === 'sport' ? (
           <Journal d={d} repo={repo} mode={page} date={jour} setDate={setJour} />
         ) : (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { csvJournal, csvMesures, telecharger } from '../lib/exportCsv';
+import { csvJournal, csvMesures, csvSommeil, telecharger } from '../lib/exportCsv';
 import { num, parseNombre } from '../lib/format';
 import { importerOds, type ResultatImport } from '../lib/odsImport';
 import type { Repo } from '../lib/repo';
@@ -153,12 +153,13 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
 
       <div className="carte formulaire">
         <h2>Importer / exporter</h2>
-        <p className="muted">Importez votre classeur LibreOffice (.ods) « Mesures + courbe » / « Menus + sport ». Les jours déjà présents sont remplacés.</p>
+        <p className="muted">Importez votre classeur LibreOffice (.ods) « Mesures + courbe » / « Menus + sport ». Les jours déjà présents sont remplacés. Le sommeil s'importe depuis l'onglet <b>Sommeil</b>.</p>
         <input ref={fichier} type="file" accept=".ods,application/vnd.oasis.opendocument.spreadsheet" hidden onChange={(e) => e.target.files?.[0] && lireFichier(e.target.files[0])} />
         <div className="actions gauche">
           <button className="btn secondaire" onClick={() => fichier.current?.click()}><IcImporter width={16} height={16} /> Importer un fichier .ods</button>
           <button className="btn secondaire" onClick={() => telecharger('mesures.csv', csvMesures(d.mesures, d.profil))}><IcExporter width={16} height={16} /> Exporter les mesures (CSV)</button>
           <button className="btn secondaire" onClick={() => telecharger('menus-sport.csv', csvJournal(d.journees, d.profil))}><IcExporter width={16} height={16} /> Exporter le journal (CSV)</button>
+          <button className="btn secondaire" onClick={() => telecharger('sommeil.csv', csvSommeil(d.nuits))}><IcExporter width={16} height={16} /> Exporter le sommeil (CSV)</button>
         </div>
         {imp && (
           <div className="encart">

@@ -3,14 +3,14 @@ import { addDays, diffDays, parseDateFr } from './dates';
 import { parseNombre } from './format';
 import type { Journee, Mesure } from './types';
 
-const NS_TABLE = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
+export const NS_TABLE = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
 const NS_OFFICE = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0';
 const NS_TEXT = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';
 
-type Cellule = string | number | null;
+export type Cellule = string | number | null;
 
 /** Lit une feuille ODS en tableau de lignes (valeurs typées : date ISO, nombre ou texte). */
-function lireFeuille(table: Element, maxCols = 20): Cellule[][] {
+export function lireFeuille(table: Element, maxCols = 20): Cellule[][] {
   const lignes: Cellule[][] = [];
   let vides = 0;
   for (const row of Array.from(table.getElementsByTagNameNS(NS_TABLE, 'table-row'))) {
@@ -42,10 +42,10 @@ function lireFeuille(table: Element, maxCols = 20): Cellule[][] {
   return lignes;
 }
 
-const txt = (v: Cellule) => (v === null || v === undefined ? '' : String(v).trim());
+export const txt = (v: Cellule) => (v === null || v === undefined ? '' : String(v).trim());
 const nb = (v: Cellule) => parseNombre(v ?? undefined);
 
-function dateCellule(v: Cellule): string | null {
+export function dateCellule(v: Cellule): string | null {
   if (v === null) return null;
   if (typeof v === 'number') {
     // numéro de série tableur (jours depuis 1899-12-30)
@@ -55,7 +55,7 @@ function dateCellule(v: Cellule): string | null {
   return parseDateFr(v);
 }
 
-function normaliser(s: string): string {
+export function normaliser(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/-/g, ' ');
 }
 
@@ -63,7 +63,7 @@ function normaliser(s: string): string {
  *  qui reconnaît aussi l'en-tête « Renforcer muscles » du classeur). */
 const cleActivite = (label: string) => normaliser(label).split(' ')[0].slice(0, 6);
 
-function indexColonnes(entete: Cellule[], motsCles: Record<string, string[]>): Record<string, number> {
+export function indexColonnes(entete: Cellule[], motsCles: Record<string, string[]>): Record<string, number> {
   const res: Record<string, number> = {};
   const deja = new Set<number>();
   for (const [cle, mots] of Object.entries(motsCles)) {

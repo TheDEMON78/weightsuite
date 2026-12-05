@@ -20,6 +20,8 @@ Chaque push compile les installeurs et les publie dans **Releases** (`pc-latest`
   courbe poids / tour de taille avec le prochain objectif.
 - **Menus** et **Sport** (feuille « Menus + sport », en deux onglets) : repas et eau d'un côté, minutes par activité et pas
   de l'autre, remarques communes ; navigation jour par jour, « copier le jour précédent », graphique mensuel activités + pas.
+- **Sommeil** : fréquence cardiaque moyenne, durée de la nuit, score, sommeil profond et paradoxal, éveil nocturne ;
+  import dédié (.ods ou .csv avec ces colonnes), graphique et tableau par mois.
 - **Accueil** : poids actuel, pertes cumulées, tendance hebdomadaire, progression vers le prochain objectif, moyennes sur 7 jours.
 - **Réglages** : taille, dates de référence / traitement, objectifs (calculés depuis l'IMC ou libres), activités et repas
   personnalisables, **import du fichier .ods**, export CSV.
