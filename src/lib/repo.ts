@@ -7,10 +7,10 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
-import { PROFIL_DEFAUT, type Journee, type Mesure, type Profil } from './types';
+import { PROFIL_DEFAUT, type Journee, type Mesure, type Nuit, type Profil } from './types';
 
-export type Collection = 'mesures' | 'journal';
-type DocDe<C extends Collection> = C extends 'mesures' ? Mesure : Journee;
+export type Collection = 'mesures' | 'journal' | 'sommeil';
+type DocDe<C extends Collection> = C extends 'mesures' ? Mesure : C extends 'sommeil' ? Nuit : Journee;
 
 /** Accès aux données, en local (sans compte) ou dans Firestore (synchronisé). */
 export interface Repo {
@@ -36,7 +36,7 @@ const avecProfilDefaut = (p: Partial<Profil> | undefined): Profil => {
   return { ...profil, repas: corriger(profil.repas)!, activites: corriger(profil.activites)! };
 };
 
-/** Firestore : users/{uid}/mesures/{date}, users/{uid}/journal/{date}, users/{uid}/meta/profil */
+/** Firestore : users/{uid}/mesures|journal|sommeil/{date}, users/{uid}/meta/profil */
 export function repoFirestore(db: Firestore, uid: string): Repo {
   const col = (c: Collection) => collection(db, 'users', uid, c);
   const profilRef = doc(db, 'users', uid, 'meta', 'profil');

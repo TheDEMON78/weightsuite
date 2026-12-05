@@ -1,31 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { totalActivite } from '../lib/calc';
 import { today } from '../lib/dates';
+import { decalerMois as decaler, joursDuMois, moisDe, nomMois } from '../lib/mois';
 import { num } from '../lib/format';
 import type { Journee, Profil } from '../lib/types';
 import { GraphiqueActivite } from './Graphiques';
 import { IcDroite, IcGauche } from './Icones';
-
-const pad = (n: number) => String(n).padStart(2, '0');
-const moisDe = (iso: string) => iso.slice(0, 7); // « 2026-11 »
-
-function decaler(mois: string, n: number): string {
-  const [a, m] = mois.split('-').map(Number);
-  const d = new Date(a, m - 1 + n, 1);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-}
-
-function joursDuMois(mois: string): string[] {
-  const [a, m] = mois.split('-').map(Number);
-  const nb = new Date(a, m, 0).getDate();
-  return Array.from({ length: nb }, (_, i) => `${mois}-${pad(i + 1)}`);
-}
-
-function nomMois(mois: string): string {
-  const [a, m] = mois.split('-').map(Number);
-  const t = new Date(a, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
 
 /** Sport et pas d'un mois calendaire, avec navigation mois par mois (mois en cours par défaut). */
 export function ActiviteMensuelle({ journees, profil, action }: { journees: Journee[]; profil: Profil; action?: ReactNode }) {

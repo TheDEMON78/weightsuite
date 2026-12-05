@@ -17,7 +17,7 @@ import { Bar, Line } from 'react-chartjs-2';
 import type { MesureCalculee } from '../lib/calc';
 import { fmtCourt, fmtJour } from '../lib/dates';
 import { num } from '../lib/format';
-import type { Journee, Profil } from '../lib/types';
+import type { Journee, Nuit, Profil } from '../lib/types';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Legend, Filler);
 ChartJS.defaults.font.family = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -291,6 +291,74 @@ export function GraphiqueActivite({ dates, journees, profil }: { dates: string[]
       },
       y: { stacked: true, beginAtZero: true, ticks: { color: c.texte, callback: (v) => `${v} min` }, grid: { color: c.grille }, border: { display: false } },
       y2: { display: !etroit, position: 'right', beginAtZero: true, ticks: { color: c.texte }, grid: { display: false }, border: { display: false } },
+    },
+  };
+  return (
+    <GardeGraphique>
+      <Bar data={data as ChartData<'bar'>} options={options as ChartOptions<'bar'>} />
+    </GardeGraphique>
+  );
+}
+
+const COULEURS_SOMMEIL = { profond: '#3b5bdb', paradoxal: '#9b6cd8', leger: '#8fc1ea' };
+
+/** Nuits d'un mois : phases empilées (heures) + score et fréquence cardiaque. */
+export function GraphiqueSommeil({ dates, nuits }: { dates: string[]; nuits: Nuit[] }) {
+  const { c, etroit } = useCouleurs();
+  const parDate = new Map(nuits.map((n) => [n.date, n]));
+  const lignes = dates.map((d) => parDate.get(d));
+  const h = (min?: number) => (min === undefined ? null : Math.round((min / 60) * 100) / 100);
+  const leger = (n?: Nuit) =>
+    n?.duree === undefined ? null : h(Math.max(0, n.duree - (n.profond ?? 0) - (n.paradoxal ?? 0)));
+  const barre = (label: string, couleur: string, data: (number | null)[]) => ({
+    type: 'bar' as const, label, data, backgroundColor: couleur, borderRadius: arrondiEmpile,
+    borderSkipped: false, maxBarThickness: 22, stack: 'nuit', yAxisID: 'y', order: 1,
+  });
+  const ligne = (label: string, couleur: string, data: (number | null)[]) => ({
+    type: 'line' as const, label, data, borderColor: couleur, backgroundColor: couleur, borderWidth: 2,
+    pointRadius: etroit ? 0 : 2, tension: 0.35, spanGaps: true, yAxisID: 'y2', order: 0,
+  });
+  const data: ChartData<'bar' | 'line'> = {
+    labels: dates,
+    datasets: [
+      ligne('Score', c.accent, lignes.map((n) => n?.score ?? null)),
+      ligne('Fréquence cardiaque', c.accent2, lignes.map((n) => n?.fc ?? null)),
+      barre('Profond', COULEURS_SOMMEIL.profond, lignes.map((n) => h(n?.profond))),
+      barre('Paradoxal', COULEURS_SOMMEIL.paradoxal, lignes.map((n) => h(n?.paradoxal))),
+      barre('Léger et autres', COULEURS_SOMMEIL.leger, lignes.map(leger)),
+    ],
+  };
+  const b = baseOptions(c, etroit);
+  const heures = (v: number) => `${Math.floor(v)} h ${String(Math.round((v % 1) * 60)).padStart(2, '0')}`;
+  const options: ChartOptions<'bar' | 'line'> = {
+    ...b,
+    plugins: {
+      ...b.plugins,
+      tooltip: {
+        ...b.plugins.tooltip,
+        filter: (i) => i.parsed.y !== null && i.parsed.y !== 0,
+        callbacks: {
+          title: (items) => {
+            const n = parDate.get(String(items[0].label));
+            return `${fmtJour(String(items[0].label))}${n?.duree !== undefined ? ` · ${heures(n.duree / 60)}` : ''}`;
+          },
+          label: (i) => {
+            if (i.dataset.label === 'Score') return ` Score : ${num(i.parsed.y, 0)}`;
+            if (i.dataset.label === 'Fréquence cardiaque') return ` Fréquence cardiaque : ${num(i.parsed.y, 0)} bpm`;
+            return ` ${i.dataset.label} : ${heures(i.parsed.y)}`;
+          },
+        },
+      },
+    },
+    scales: {
+      x: {
+        stacked: true,
+        ticks: { color: c.texte, maxRotation: 0, autoSkipPadding: 8, callback(v) { return String(Number(String(this.getLabelForValue(Number(v))).slice(8, 10))); } },
+        grid: { display: false },
+        border: { color: c.bordure },
+      },
+      y: { stacked: true, beginAtZero: true, ticks: { color: c.texte, callback: (v) => `${v} h` }, grid: { color: c.grille }, border: { display: false } },
+      y2: { display: !etroit, position: 'right', beginAtZero: true, suggestedMax: 100, ticks: { color: c.texte }, grid: { display: false }, border: { display: false } },
     },
   };
   return (

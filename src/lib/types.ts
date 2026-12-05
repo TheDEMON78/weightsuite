@@ -8,6 +8,19 @@ export interface Mesure {
   updatedAt?: number;
 }
 
+/** Une nuit (onglet Sommeil). L'id est la date ISO ; les durées sont en minutes. */
+export interface Nuit {
+  id: string;
+  date: string;
+  fc?: number; // fréquence cardiaque moyenne (bpm)
+  duree?: number; // durée de la nuit
+  score?: number; // score de sommeil
+  profond?: number; // sommeil profond
+  paradoxal?: number; // sommeil paradoxal
+  eveil?: number; // éveil nocturne
+  updatedAt?: number;
+}
+
 /** Une journée (feuille « Menus + sport »). L'id est la date ISO. */
 export interface Journee {
   id: string;
