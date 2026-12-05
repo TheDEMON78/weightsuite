@@ -160,7 +160,7 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
           <span><b>{fcMoy !== undefined ? num(fcMoy, 0) : '—'}</b> bpm</span>
         </div>
         {duMois.length ? (
-          <GraphiqueSommeil dates={joursDuMois(mois)} nuits={duMois} />
+          <GraphiqueSommeil dates={joursDuMois(mois)} nuits={duMois} profil={d.profil} />
         ) : (
           <p className="muted vide-mois">Aucune nuit renseignée en {nomMois(mois).toLowerCase()}.</p>
         )}

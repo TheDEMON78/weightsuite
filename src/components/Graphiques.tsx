@@ -18,11 +18,25 @@ import { Bar, Line } from 'react-chartjs-2';
 import type { MesureCalculee } from '../lib/calc';
 import { fmtCourt, fmtJour } from '../lib/dates';
 import { num } from '../lib/format';
-import type { Journee, Nuit, Profil } from '../lib/types';
+import type { CleCouleur, Journee, Nuit, Profil } from '../lib/types';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Legend, Filler);
 ChartJS.defaults.font.family = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 ChartJS.defaults.locale = 'fr-FR';
+
+/** Couleurs par défaut (thème courant) de chaque courbe réglable. */
+export function couleursParDefaut(): Record<CleCouleur, string> {
+  const c = lireCouleurs();
+  return {
+    masse: c.accent, tourTaille: c.accent2, objectif: c.obj, pas: c.fort,
+    score: c.accent, fc: c.accent2, profond: '#3b5bdb', paradoxal: '#9b6cd8', leger: '#8fc1ea',
+  };
+}
+
+/** Couleur d'une courbe : celle choisie dans Réglages, sinon celle du thème. */
+function couleur(profil: Profil | undefined, cle: CleCouleur): string {
+  return profil?.couleurs?.[cle] || couleursParDefaut()[cle];
+}
 
 function lireCouleurs() {
   const s = getComputedStyle(document.documentElement);
@@ -133,6 +147,7 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
   const pts = mesures.filter((m) => m.masse !== undefined || m.tourTaille !== undefined);
   const derniere = [...pts].reverse().find((m) => m.masse !== undefined)?.masse ?? 0;
   const prochain = [...profil.objectifs].sort((a, b) => b.poids - a.poids).find((o) => o.poids < derniere);
+  const cm = couleur(profil, 'masse'), ct = couleur(profil, 'tourTaille'), co = couleur(profil, 'objectif');
   const aTour = pts.some((m) => m.tourTaille !== undefined);
   const data: ChartData<'line'> = {
     labels: pts.map((m) => m.date),
@@ -140,14 +155,14 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
       {
         label: 'Masse',
         data: pts.map((m) => m.masse ?? null),
-        borderColor: c.accent,
+        borderColor: cm,
         borderWidth: 3,
         backgroundColor: (ctx: ScriptableContext<'line'>) => {
           const { chart } = ctx;
-          if (!chart.chartArea) return c.accent + '22';
+          if (!chart.chartArea) return cm + '22';
           const g = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
-          g.addColorStop(0, c.accent + '55');
-          g.addColorStop(1, c.accent + '00');
+          g.addColorStop(0, cm + '55');
+          g.addColorStop(1, cm + '00');
           return g;
         },
         fill: 'start',
@@ -163,8 +178,8 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
         ? [{
             label: 'Tour de taille',
             data: pts.map((m) => m.tourTaille ?? null),
-            borderColor: c.accent2,
-            backgroundColor: c.accent2,
+            borderColor: ct,
+            backgroundColor: ct,
             borderWidth: 2,
             spanGaps: true,
             yAxisID: 'y2',
@@ -177,8 +192,8 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
         ? [{
             label: `Objectif ${num(prochain.poids)} kg`,
             data: pts.map(() => prochain.poids),
-            borderColor: c.obj,
-            backgroundColor: c.obj,
+            borderColor: co,
+            backgroundColor: co,
             borderWidth: 2,
             borderDash: [8, 6],
             pointRadius: 0,
@@ -246,8 +261,8 @@ export function GraphiqueActivite({ dates, journees, profil }: { dates: string[]
         type: 'line' as const,
         label: 'Pas',
         data: triees.map((j) => j.pas ?? null),
-        borderColor: c.fort,
-        backgroundColor: c.fort,
+        borderColor: couleur(profil, 'pas'),
+        backgroundColor: couleur(profil, 'pas'),
         borderWidth: 2,
         pointRadius: etroit ? 0 : 2,
         tension: 0.35,
@@ -301,10 +316,8 @@ export function GraphiqueActivite({ dates, journees, profil }: { dates: string[]
   );
 }
 
-const COULEURS_SOMMEIL = { profond: '#3b5bdb', paradoxal: '#9b6cd8', leger: '#8fc1ea' };
-
 /** Nuits d'un mois : phases empilées (heures) + score et fréquence cardiaque. */
-export function GraphiqueSommeil({ dates, nuits }: { dates: string[]; nuits: Nuit[] }) {
+export function GraphiqueSommeil({ dates, nuits, profil }: { dates: string[]; nuits: Nuit[]; profil?: Profil }) {
   const { c, etroit } = useCouleurs();
   const parDate = new Map(nuits.map((n) => [n.date, n]));
   const lignes = dates.map((d) => parDate.get(d));
@@ -322,11 +335,11 @@ export function GraphiqueSommeil({ dates, nuits }: { dates: string[]; nuits: Nui
   const data: ChartData<'bar' | 'line'> = {
     labels: dates,
     datasets: [
-      ligne('Score', c.accent, lignes.map((n) => n?.score ?? null)),
-      ligne('Fréquence cardiaque', c.accent2, lignes.map((n) => n?.fc ?? null)),
-      barre('Profond', COULEURS_SOMMEIL.profond, lignes.map((n) => h(n?.profond))),
-      barre('Paradoxal', COULEURS_SOMMEIL.paradoxal, lignes.map((n) => h(n?.paradoxal))),
-      barre('Léger et autres', COULEURS_SOMMEIL.leger, lignes.map(leger)),
+      ligne('Score', couleur(profil, 'score'), lignes.map((n) => n?.score ?? null)),
+      ligne('Fréquence cardiaque', couleur(profil, 'fc'), lignes.map((n) => n?.fc ?? null)),
+      barre('Profond', couleur(profil, 'profond'), lignes.map((n) => h(n?.profond))),
+      barre('Paradoxal', couleur(profil, 'paradoxal'), lignes.map((n) => h(n?.paradoxal))),
+      barre('Léger et autres', couleur(profil, 'leger'), lignes.map(leger)),
     ],
   };
   const b = baseOptions(c, etroit);
