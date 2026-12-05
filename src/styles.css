@@ -248,6 +248,13 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 .actions.centre { justify-content: center; margin-top: 8px; }
 .ligne-liste { display: flex; gap: 8px; align-items: center; }
 .ligne-liste input.court { width: 90px; flex: none; }
+/* Saisie d'une nuit : les 7 champs sur une ligne sur PC */
+.grille-champs.grille-sommeil { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.grille-sommeil label { white-space: nowrap; }
+.grille-sommeil input[type='date'] { padding-left: 8px; padding-right: 6px; }
+@media (max-width: 1060px) { .grille-champs.grille-sommeil { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grille-champs.grille-sommeil { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grille-sommeil label:first-child { grid-column: 1 / -1; } }
+
 /* Couleurs des courbes (Réglages) */
 .groupe-couleurs { display: flex; flex-direction: column; gap: 6px; }
 .grille-couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }

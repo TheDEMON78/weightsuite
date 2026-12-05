@@ -103,8 +103,8 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
   const scoreMoy = moyenne(duMois.map((n) => n.score));
   const fcMoy = moyenne(duMois.map((n) => n.fc));
   const profondMoy = moyenne(duMois.map((n) => n.profond));
-  const champ = (k: keyof Formulaire, label: string, ph: string, mode: 'numeric' | 'text' = 'text') => (
-    <label>{label}<input inputMode={mode} placeholder={ph} value={f[k]} onChange={(e) => changer(k, e.target.value)} /></label>
+  const champ = (k: keyof Formulaire, label: string, ph: string, mode: 'numeric' | 'text' = 'text', titre?: string) => (
+    <label title={titre}>{label}<input inputMode={mode} placeholder={ph} value={f[k]} aria-label={titre ?? label} onChange={(e) => changer(k, e.target.value)} /></label>
   );
 
   return (
@@ -128,9 +128,9 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
             </div>
           </div>
         )}
-        <div className="grille-champs">
+        <div className="grille-champs grille-sommeil">
           <label>Date<input type="date" required value={f.date} onChange={(e) => e.target.value && changer('date', e.target.value)} /></label>
-          {champ('fc', 'Fréquence cardiaque moyenne (bpm)', '60', 'numeric')}
+          {champ('fc', 'FC moyenne (bpm)', '60', 'numeric', 'Fréquence cardiaque moyenne (bpm)')}
           {champ('duree', 'Durée de la nuit', '8h00')}
           {champ('score', 'Score de sommeil', '80', 'numeric')}
           {champ('profond', 'Sommeil profond', '1h00')}
