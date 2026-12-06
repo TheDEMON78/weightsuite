@@ -45,6 +45,23 @@ jobs:
             --target "${{ github.sha }}" --prerelease \
             --title "PC — v${{ steps.v.outputs.version }}" \
             --notes "Installeurs Windows (.exe) et macOS (.dmg) construits depuis ${{ github.sha }}. Sur Mac : clic droit → Ouvrir au premier lancement (application non signée). Mac récents (M1/M2/M3…) : fichier arm64 ; anciens Mac Intel : fichier x64."
+      # Release versionnée « v0.1.N » utilisée par les mises à jour automatiques. Créée en brouillon ici,
+      # remplie par les deux jobs de build, puis publiée par le job « publier » si tout a réussi.
+      - name: Créer la release versionnée (brouillon)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v${{ steps.v.outputs.version }}"
+          # Ménage : brouillons laissés par des builds annulés, et release du même tag (relance du workflow).
+          gh api "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.draft and (.tag_name | startswith("v"))) | .id' |
+            while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; done
+          gh release delete "$tag" --cleanup-tag --yes || true
+          gh release create "$tag" --draft \
+            --target "${{ github.sha }}" \
+            --title "WeightSuite ${{ steps.v.outputs.version }}" \
+            --notes "Windows : fichier .exe. macOS : fichier .dmg (arm64 pour les Mac M1/M2/M3…, x64 pour les Mac Intel). Les versions installées se mettent à jour automatiquement."
 
   build:
     needs: preparer
@@ -80,6 +97,14 @@ jobs:
             codesign --verify --deep --strict --verbose=2 "$app"
             codesign -dv "$app" 2>&1 | grep -E "Signature|Identifier|Format"
           done
+          # Les .zip (mises à jour automatiques) doivent contenir l'appli signée ad hoc.
+          for zip in release/*.zip; do
+            echo "== $zip"
+            d=$(mktemp -d)
+            ditto -x -k "$zip" "$d"
+            codesign --verify --deep --strict --verbose=2 "$d"/*.app
+            rm -rf "$d"
+          done
       - name: Ajouter à la release
         shell: bash
         env:
@@ -90,3 +115,27 @@ jobs:
           fichiers=(release/*.exe release/*.dmg)
           ls -la "${fichiers[@]}"
           gh release upload pc-latest "${fichiers[@]}" --clobber
+      - name: Ajouter à la release versionnée
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          shopt -s nullglob
+          fichiers=(release/*.exe release/*.dmg release/*.zip release/*.blockmap release/latest*.yml)
+          ls -la "${fichiers[@]}"
+          gh release upload "v${{ needs.preparer.outputs.version }}" "${fichiers[@]}" --clobber
+
+  # Publie la release versionnée (plus brouillon, marquée « Latest ») une fois Windows ET macOS construits.
+  publier:
+    needs: [preparer, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v${{ needs.preparer.outputs.version }}"
+          gh release edit "$tag" --draft=false --prerelease=false --latest
+          gh api "repos/$GH_REPO/releases/latest" --jq '.tag_name, [.assets[].name]'

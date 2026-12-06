@@ -38,6 +38,20 @@ function journal(...msg) {
 }
 process.on('uncaughtException', (e) => journal('main uncaughtException', e && e.stack));
 
+// ---- Mises à jour automatiques : electron-updater sur Windows, mécanisme maison sur Mac (signature ad hoc) ----
+let majs = null;
+function misesAJour() {
+  if (majs || (process.platform !== 'win32' && process.platform !== 'darwin')) return majs;
+  try {
+    const fenetre = () => BrowserWindow.getAllWindows()[0] || null;
+    const module_ = process.platform === 'darwin' ? require('./maj-mac.cjs') : require('./maj-win.cjs');
+    majs = module_.creer({ journal, fenetre });
+  } catch (e) {
+    journal('mises à jour indisponibles', e && (e.stack || e.message));
+  }
+  return majs;
+}
+
 function creerFenetre() {
   const win = new BrowserWindow({
     width: 1280,
@@ -86,6 +100,12 @@ function menu() {
   const aide = {
     label: 'Aide',
     submenu: [
+      ...(process.platform === 'win32' || process.platform === 'darwin'
+        ? [
+            { label: 'Rechercher des mises à jour…', click: () => misesAJour() && misesAJour().verifier(true) },
+            { type: 'separator' },
+          ]
+        : []),
       { label: 'Ouvrir le journal de diagnostic', click: () => shell.openPath(fichierJournal()) },
       { label: 'Afficher le dossier du journal', click: () => shell.showItemInFolder(fichierJournal()) },
       { type: 'separator' },
@@ -132,6 +152,11 @@ if (!app.requestSingleInstanceLock()) {
     menu();
     creerFenetre();
     app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && creerFenetre());
+    // Recherche silencieuse au démarrage puis toutes les 6 h (appli installée uniquement).
+    if (app.isPackaged && misesAJour()) {
+      setTimeout(() => majs.verifier(false), 5000);
+      setInterval(() => majs.verifier(false), 6 * 60 * 60 * 1000);
+    }
   });
 
   app.on('window-all-closed', () => {
