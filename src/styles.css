@@ -410,26 +410,3 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 .accueil-carte { width: 100%; max-width: 420px; text-align: center; padding: 28px 24px; }
 .logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 20px; box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 35%, transparent); }
 .separateur { border-top: 1px solid var(--border); margin: 4px 0; }
-
-/* Photos (Mesures) */
-.photos-form { display: flex; flex-wrap: wrap; gap: 10px; }
-.vignette { position: relative; width: 84px; height: 84px; }
-.vignette-image { width: 100%; height: 100%; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; cursor: zoom-in; background: var(--surface-2); }
-.vignette-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vignette-retirer { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
-  background: var(--text); color: var(--surface); box-shadow: var(--shadow); }
-.vignette-retirer:hover { background: var(--mauvais); }
-.formulaire label.ajout-photo { width: 84px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
-  border: 1.5px dashed var(--border); border-radius: var(--radius-s); color: var(--accent); font-size: 0.72rem; line-height: 1.15; padding: 4px; }
-.formulaire label.ajout-photo:hover { border-color: var(--accent); background: var(--accent-soft); }
-.formulaire label.ajout-photo.en-cours { cursor: progress; color: var(--muted); }
-.rotation { display: inline-grid; animation: tourne 1.2s linear infinite; }
-.pilule-photo { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 6px; border: 0; border-radius: 99px; cursor: zoom-in;
-  font: inherit; font-size: 0.72rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
-.visionneuse { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 12px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
-.visionneuse img { max-width: 100%; max-height: calc(100% - 64px); object-fit: contain; border-radius: 8px; }
-.visionneuse-barre { display: flex; align-items: center; gap: 12px; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
-.visionneuse .btn-rond { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: transparent; }
-.visionneuse .btn-rond:disabled { opacity: 0.35; }
-@media (max-width: 760px) { .pilule-photo { display: flex; width: fit-content; margin: 3px auto 0; } }
