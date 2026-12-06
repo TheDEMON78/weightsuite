@@ -20,6 +20,9 @@ interface Props {
   version: string;
 }
 
+/** Fonctions de l'application de bureau (Electron), absentes dans le navigateur et sur Android. */
+const bureau = (window as unknown as { weightsuiteBureau?: { rechercherMisesAJour: () => Promise<void> } }).weightsuiteBureau;
+
 const nouvelId = () => Math.random().toString(36).slice(2, 9);
 
 export function Reglages({ d, repo, compte, deconnecter, changerConfig, version }: Props) {
@@ -260,6 +263,11 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
         )}
       </div>
 
+      {bureau && (
+        <div className="actions centre">
+          <button className="btn secondaire" onClick={() => void bureau.rechercherMisesAJour()}>Rechercher des mises à jour</button>
+        </div>
+      )}
       <p className="credit">WeightSuite {version} · © {new Date().getFullYear()} BloopStudio</p>
     </div>
   );

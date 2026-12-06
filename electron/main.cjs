@@ -1,5 +1,5 @@
 // Processus principal Electron : sert l'application web (dossier dist) via le schéma app://
-const { app, BrowserWindow, protocol, net, shell, Menu, dialog } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, dialog, ipcMain } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -62,7 +62,10 @@ function creerFenetre() {
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     backgroundColor: '#f3f5f2',
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true },
+    webPreferences: {
+      contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true,
+      preload: path.join(__dirname, 'preload.cjs'),
+    },
   });
   // Les liens externes s'ouvrent dans le navigateur.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -95,14 +98,22 @@ function creerFenetre() {
   win.loadURL('app://weightsuite/index.html');
 }
 
+// Bouton « Rechercher des mises à jour » de la page Réglages.
+ipcMain.handle('maj:verifier', () => {
+  const m = misesAJour();
+  if (m) m.verifier(true);
+  else dialog.showMessageBox({ type: 'info', message: 'Les mises à jour automatiques ne sont pas disponibles sur ce système.' });
+});
+
 function menu() {
   const r = lireReglages();
+  const rechercher = { label: 'Rechercher des mises à jour…', click: () => misesAJour() && misesAJour().verifier(true) };
   const aide = {
     label: 'Aide',
     submenu: [
       ...(process.platform === 'win32' || process.platform === 'darwin'
         ? [
-            { label: 'Rechercher des mises à jour…', click: () => misesAJour() && misesAJour().verifier(true) },
+            rechercher,
             { type: 'separator' },
           ]
         : []),
@@ -123,7 +134,24 @@ function menu() {
     ],
   };
   const modele = process.platform === 'darwin'
-    ? [{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }, aide]
+    ? [
+        {
+          // Menu « WeightSuite » (à côté de la pomme) : place habituelle de la recherche de mises à jour sur Mac.
+          label: app.name,
+          submenu: [
+            { role: 'about', label: `À propos de ${app.name}` },
+            rechercher,
+            { type: 'separator' },
+            { role: 'services', label: 'Services' },
+            { type: 'separator' },
+            { role: 'hide', label: `Masquer ${app.name}` },
+            { role: 'hideOthers', label: 'Masquer les autres' },
+            { role: 'unhide', label: 'Tout afficher' },
+            { type: 'separator' },
+            { role: 'quit', label: `Quitter ${app.name}` },
+          ],
+        },
+        { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }, aide]
     : [aide];
   Menu.setApplicationMenu(Menu.buildFromTemplate(modele));
 }
