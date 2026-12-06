@@ -15,7 +15,7 @@ Chaque push compile les installeurs et les publie dans **Releases** (`pc-latest`
 
 ## Fonctionnalités
 
-- **Mesures** (feuille « Mesures + courbe ») : masse, tour de taille, remarques, photos ; colonnes calculées
+- **Mesures** (feuille « Mesures + courbe ») : masse, tour de taille, remarques ; colonnes calculées
   *variation depuis la date de référence*, *évolution avec le traitement*, *évolution par semaine*, plus l'**IMC** ;
   courbe poids / tour de taille avec le prochain objectif.
 - **Menus** et **Sport** (feuille « Menus + sport », en deux onglets) : repas et eau d'un côté, minutes par activité et pas
