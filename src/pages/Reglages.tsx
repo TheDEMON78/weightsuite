@@ -8,7 +8,8 @@ import { couleursParDefaut } from '../components/Graphiques';
 import type { Donnees } from '../lib/useDonnees';
 import { appliquerTheme, lireTheme, type Theme } from '../lib/theme';
 import { IcAuto, IcCroix, IcExporter, IcImporter, IcLune, IcSoleil, IcSortie } from '../components/Icones';
-import { toast } from '../components/Toast';
+import { toast, toastErreur } from '../components/Toast';
+import { supprimerCompte } from '../lib/compte';
 
 interface Props {
   d: Donnees;
@@ -27,6 +28,7 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
   const [imp, setImp] = useState<ResultatImport | null>(null);
   const [etat, setEtat] = useState('');
   const fichier = useRef<HTMLInputElement>(null);
+  const [suppression, setSuppression] = useState<null | { mdp: string; enCours: boolean }>(null);
   const defauts = couleursParDefaut();
   const [theme, setTheme] = useState<Theme>(lireTheme());
   const choisirTheme = (t: Theme) => {
@@ -220,7 +222,42 @@ export function Reglages({ d, repo, compte, deconnecter, changerConfig, version 
         <div className="actions gauche">
           {deconnecter && <button className="btn secondaire" onClick={deconnecter}><IcSortie width={16} height={16} /> {compte ? 'Se déconnecter' : 'Quitter le mode local'}</button>}
           <button className="btn secondaire" onClick={changerConfig}>Configuration Firebase</button>
+          {compte && !suppression && (
+            <button className="btn secondaire danger" onClick={() => setSuppression({ mdp: '', enCours: false })}>Supprimer mon compte</button>
+          )}
         </div>
+        {compte && suppression && (
+          <form
+            className="encart formulaire zone-danger"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setSuppression({ ...suppression, enCours: true });
+              try {
+                await supprimerCompte(suppression.mdp);
+                toast('Compte et données supprimés');
+              } catch (err) {
+                toastErreur((err as Error).message);
+                setSuppression({ ...suppression, enCours: false });
+              }
+            }}
+          >
+            <b>Supprimer définitivement le compte {compte} ?</b>
+            <p className="muted">
+              Toutes vos mesures, menus, activités, nuits et réglages seront effacés du cloud, puis le compte sera supprimé.
+              Cette action est irréversible : exportez vos données en CSV avant si vous voulez les garder.
+            </p>
+            <label>Mot de passe (confirmation)
+              <input type="password" autoComplete="current-password" required value={suppression.mdp}
+                onChange={(e) => setSuppression({ ...suppression, mdp: e.target.value })} />
+            </label>
+            <div className="actions">
+              <button type="button" className="btn secondaire" onClick={() => setSuppression(null)} disabled={suppression.enCours}>Annuler</button>
+              <button className="btn danger-plein" disabled={suppression.enCours || !suppression.mdp}>
+                {suppression.enCours ? 'Suppression…' : 'Supprimer définitivement'}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       <p className="credit">WeightSuite {version} · © {new Date().getFullYear()} BloopStudio</p>
