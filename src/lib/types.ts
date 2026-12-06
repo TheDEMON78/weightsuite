@@ -8,6 +8,14 @@ export interface Mesure {
   updatedAt?: number;
 }
 
+/** Une photo liée à une mesure (même date). L'image est un JPEG compressé (data URL) stocké avec les données. */
+export interface Photo {
+  id: string;
+  date: string;
+  image: string;
+  updatedAt?: number;
+}
+
 /** Une nuit (onglet Sommeil). L'id est la date ISO ; les durées sont en minutes. */
 export interface Nuit {
   id: string;
