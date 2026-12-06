@@ -29,7 +29,7 @@ Application de **suivi du poids, des menus et du sport**, reprise du classeur Li
 - Moyennes sur 7 jours : minutes d'activité, pas, eau.
 
 ### Mesures (feuille « Mesures + courbe »)
-- Saisie : date, masse, tour de taille, remarque.
+- Saisie : date, masse, tour de taille, remarque et **photos** (une ou plusieurs par pesée, agrandissables en plein écran).
 - Colonnes calculées comme dans le classeur : **variation depuis la date de référence**, **évolution avec le traitement**, **évolution par semaine**, plus l'**IMC**.
 - Courbe poids + tour de taille, avec la ligne du prochain objectif.
 - Liste des objectifs (paliers d'IMC 40 / 35 / 30 / 25 et objectif à long terme), cochés quand ils sont atteints.
@@ -87,6 +87,7 @@ Les installeurs construits ensuite contiennent la configuration. Sans elle, l'ap
 users/{uid}/mesures/{AAAA-MM-JJ}   date, masse, tourTaille, remarque
 users/{uid}/journal/{AAAA-MM-JJ}   date, repas{…}, eau, activites{…}, pas, remarques
 users/{uid}/sommeil/{AAAA-MM-JJ}   date, fc, duree, score, profond, paradoxal, eveil (durées en minutes)
+users/{uid}/photos/{id}            date (celle de la mesure), image (JPEG compressé, ~150-350 Ko)
 users/{uid}/meta/profil            taille, dates de référence, objectifs, activités, repas
 ```
 
