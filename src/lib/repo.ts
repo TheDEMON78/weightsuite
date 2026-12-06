@@ -7,10 +7,10 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
-import { PROFIL_DEFAUT, type Journee, type Mesure, type Nuit, type Profil } from './types';
+import { PROFIL_DEFAUT, type Journee, type Mesure, type Nuit, type Photo, type Profil } from './types';
 
-export type Collection = 'mesures' | 'journal' | 'sommeil';
-type DocDe<C extends Collection> = C extends 'mesures' ? Mesure : C extends 'sommeil' ? Nuit : Journee;
+export type Collection = 'mesures' | 'journal' | 'sommeil' | 'photos';
+type DocDe<C extends Collection> = C extends 'mesures' ? Mesure : C extends 'sommeil' ? Nuit : C extends 'photos' ? Photo : Journee;
 
 /** Accès aux données, en local (sans compte) ou dans Firestore (synchronisé). */
 export interface Repo {
@@ -51,7 +51,7 @@ export function messageErreurFirestore(e: unknown, quoi: string): string {
 const signaler = (e: unknown, quoi: string) =>
   window.dispatchEvent(new CustomEvent('ws-erreur-synchro', { detail: messageErreurFirestore(e, quoi) }));
 
-const NOMS: Record<Collection, string> = { mesures: 'mesures', journal: 'menus et sport', sommeil: 'sommeil' };
+const NOMS: Record<Collection, string> = { mesures: 'mesures', journal: 'menus et sport', sommeil: 'sommeil', photos: 'photos' };
 
 /** Firestore : users/{uid}/mesures|journal|sommeil/{date}, users/{uid}/meta/profil */
 export function repoFirestore(db: Firestore, uid: string): Repo {
@@ -105,7 +105,15 @@ export function repoLocal(): Repo {
     }
   };
   const ecrireCle = (cle: string, v: unknown) => {
-    localStorage.setItem('ws.local.' + cle, JSON.stringify(v));
+    try {
+      localStorage.setItem('ws.local.' + cle, JSON.stringify(v));
+    } catch {
+      // Stockage du navigateur plein (photos surtout) : on prévient au lieu d'échouer en silence.
+      window.dispatchEvent(new CustomEvent('ws-erreur-synchro', {
+        detail: 'Stockage local plein : connectez-vous à un compte pour garder plus de photos.',
+      }));
+      return;
+    }
     ecouteurs.get(cle)?.forEach((f) => f(v));
   };
   const abonner = (cle: string, f: (v: unknown) => void) => {
