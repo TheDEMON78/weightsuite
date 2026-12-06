@@ -6,6 +6,8 @@ import type { Repo } from '../lib/repo';
 import type { Journee } from '../lib/types';
 import type { Donnees } from '../lib/useDonnees';
 import { ActiviteMensuelle } from '../components/ActiviteMensuelle';
+import { moisBorne, NavigationMois, premierMois } from '../components/NavigationMois';
+import { moisDe, nomMois } from '../lib/mois';
 import { IcCopier, IcGauche, IcDroite, IcGoutte, IcPas } from '../components/Icones';
 import { toast } from '../components/Toast';
 
@@ -44,7 +46,9 @@ export function Journal({ d, repo, mode, date, setDate }: Props) {
   const existante = parDate.get(date);
   const [f, setF] = useState<Formulaire>(versFormulaire(existante));
   const [modifie, setModifie] = useState(false);
-  const [nbHisto, setNbHisto] = useState(14);
+  // Mois affiché (graphique et historique) : suit le jour sélectionné, modifiable avec les flèches
+  const [mois, setMois] = useState(() => moisBorne(date));
+  useEffect(() => setMois(moisBorne(date)), [date]);
 
   // Recharge le formulaire quand on change de jour, ou quand les données arrivent d'un autre appareil.
   useEffect(() => {
@@ -100,9 +104,8 @@ export function Journal({ d, repo, mode, date, setDate }: Props) {
   const aMenus = (j?: Journee) => !!j && (Object.keys(j.repas ?? {}).length > 0 || !!j.eau);
   const aSport = (j?: Journee) => !!j && (totalActivite(j) > 0 || !!j.pas);
   const rempli = mode === 'menus' ? aMenus(existante) : aSport(existante);
-  const recentes = [...d.journees]
-    .filter((j) => (mode === 'menus' ? aMenus(j) : aSport(j)) || !!j.remarques)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const duType = d.journees.filter((j) => (mode === 'menus' ? aMenus(j) : aSport(j)) || !!j.remarques);
+  const recentes = duType.filter((j) => moisDe(j.date) === mois).sort((x, y) => y.date.localeCompare(x.date));
   const total = Object.values(f.activites).reduce((s, v) => s + (parseNombre(v) ?? 0), 0);
   const eau = parseNombre(f.eau) ?? 0;
   const ajouterEau = (l: number) => changer((x) => ({ ...x, eau: num(Math.max(0, Math.round((eau + l) * 100) / 100), 2) }));
@@ -220,13 +223,15 @@ export function Journal({ d, repo, mode, date, setDate }: Props) {
         <button className="btn" onClick={enregistrer} disabled={!modifie}>{mode === 'menus' ? 'Enregistrer les menus' : 'Enregistrer le sport'}</button>
       </div>
 
-      {mode === 'sport' && d.journees.length > 0 && <ActiviteMensuelle journees={d.journees} profil={d.profil} jour={date} />}
+      {mode === 'sport' && d.journees.length > 0 && <ActiviteMensuelle journees={d.journees} profil={d.profil} mois={mois} setMois={setMois} />}
 
       <div className="carte">
-        <h2>Historique</h2>
-        {!recentes.length && <p className="muted">Aucune journée.</p>}
+        <h2>Historique · {nomMois(mois).toLowerCase()}</h2>
+        {/* En Sport, les flèches du graphique pilotent déjà le mois ; en Menus elles sont ici. */}
+        {mode === 'menus' && <NavigationMois mois={mois} setMois={setMois} premier={premierMois(duType.map((j) => j.date))} />}
+        {!recentes.length && <p className="muted vide-mois">Aucune journée renseignée en {nomMois(mois).toLowerCase()}.</p>}
         <div className="historique">
-          {recentes.slice(0, nbHisto).map((j) => {
+          {recentes.map((j) => {
             const t = totalActivite(j);
             return (
               <button key={j.id} className={`jour-carte ${j.date === date ? 'selection' : ''}`}
@@ -259,9 +264,6 @@ export function Journal({ d, repo, mode, date, setDate }: Props) {
             );
           })}
         </div>
-        {recentes.length > nbHisto && (
-          <div className="actions centre"><button className="btn secondaire" onClick={() => setNbHisto(nbHisto + 14)}>Afficher plus</button></div>
-        )}
       </div>
     </div>
   );

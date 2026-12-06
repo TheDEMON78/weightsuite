@@ -5,7 +5,8 @@ import { num, signe } from '../lib/format';
 import type { Donnees } from '../lib/useDonnees';
 import { GraphiquePoids } from '../components/Graphiques';
 import { ActiviteMensuelle } from '../components/ActiviteMensuelle';
-import { IcActivite, IcBas, IcCible, IcGoutte, IcHaut, IcPas, IcPlus, IcRepas } from '../components/Icones';
+import { IcActivite, IcBas, IcCible, IcGoutte, IcHaut, IcLune, IcPas, IcPlus } from '../components/Icones';
+import { dureeChamp } from '../lib/sommeil';
 
 type Periode = '3m' | '6m' | 'tout';
 
@@ -51,7 +52,14 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'me
   const eau = semaine.filter((j) => j.eau);
   const pasMoy = pas.length ? pas.reduce((s, j) => s + j.pas!, 0) / pas.length : undefined;
   const eauMoy = eau.length ? eau.reduce((s, j) => s + j.eau!, 0) / eau.length : undefined;
-  const auj = d.journees.find((j) => j.date === today());
+  // Sommeil : moyennes sur les 7 dernières nuits (aujourd'hui compris)
+  const nuits7 = d.nuits.filter((n) => n.date >= depuis && n.date <= today());
+  const moy = (l: (number | undefined)[]) => {
+    const v = l.filter((x): x is number => x !== undefined);
+    return v.length ? v.reduce((s, x) => s + x, 0) / v.length : undefined;
+  };
+  const dureeSommeil = moy(nuits7.map((n) => n.duree));
+  const scoreSommeil = moy(nuits7.map((n) => n.score));
   const limite = periode === 'tout' ? '' : addDays(today(), periode === '3m' ? -92 : -183);
   const visibles = calc.filter((m) => m.date >= limite && m.date <= today());
   const objectifs = [...d.profil.objectifs].sort((a, b) => b.poids - a.poids);
@@ -138,8 +146,9 @@ export function Tableau({ d, allerA }: { d: Donnees; allerA: (p: 'mesures' | 'me
           detail={`objectif ${num(d.profil.objectifPas, 0)}`} jauge={pasMoy !== undefined ? pasMoy / d.profil.objectifPas : undefined} />
         <Tuile icone={<IcGoutte />} couleur="#4aa3c9" label="Eau moyenne · 7 jours" valeur={eauMoy !== undefined ? `${num(eauMoy, 2)} L` : ''}
           detail={`objectif ${num(d.profil.objectifEau, 2)} L`} jauge={eauMoy !== undefined ? eauMoy / d.profil.objectifEau : undefined} />
-        <Tuile icone={<IcRepas />} couleur="var(--accent-2)" label="Aujourd'hui" valeur={auj ? 'Rempli' : 'À remplir'}
-          detail={auj ? `${totalActivite(auj)} min d'activité` : 'menus et sport du jour'} />
+        <Tuile icone={<IcLune />} couleur="#9b6cd8" label="Sommeil · 7 nuits"
+          valeur={dureeSommeil !== undefined ? dureeChamp(dureeSommeil) : ''}
+          detail={scoreSommeil !== undefined ? `score moyen ${num(scoreSommeil, 0)}` : nuits7.length ? 'durée moyenne' : 'aucune nuit renseignée'} />
       </div>
 
       <ActiviteMensuelle journees={d.journees} profil={d.profil}

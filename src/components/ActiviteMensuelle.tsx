@@ -1,29 +1,32 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { totalActivite } from '../lib/calc';
 import { today } from '../lib/dates';
-import { decalerMois as decaler, joursDuMois, moisDe, nomMois } from '../lib/mois';
+import { joursDuMois, moisDe, nomMois } from '../lib/mois';
 import { num } from '../lib/format';
 import type { Journee, Profil } from '../lib/types';
 import { GraphiqueActivite } from './Graphiques';
-import { IcDroite, IcGauche } from './Icones';
+import { moisBorne, NavigationMois, premierMois } from './NavigationMois';
 
-/** Sport et pas d'un mois calendaire, avec navigation mois par mois (mois en cours par défaut). */
-export function ActiviteMensuelle({ journees, profil, action, jour }: {
+/**
+ * Sport et pas d'un mois calendaire, avec navigation mois par mois (mois en cours par défaut).
+ * Le mois peut être piloté par la page (`mois` + `setMois`) pour synchroniser l'historique.
+ */
+export function ActiviteMensuelle({ journees, profil, action, jour, mois: moisPilote, setMois: setMoisPilote }: {
   journees: Journee[];
   profil: Profil;
   action?: ReactNode;
   /** Jour sélectionné ailleurs sur la page : le graphique se place sur son mois. */
   jour?: string;
+  mois?: string;
+  setMois?: (m: string) => void;
 }) {
-  const courant = moisDe(today());
-  const [mois, setMois] = useState(() => (jour && moisDe(jour) < courant ? moisDe(jour) : courant));
+  const [moisLocal, setMoisLocal] = useState(() => moisBorne(jour ?? today()));
   useEffect(() => {
-    if (jour) setMois(moisDe(jour) < courant ? moisDe(jour) : courant);
-  }, [jour, courant]);
-  const premier = useMemo(
-    () => journees.reduce((min, j) => (moisDe(j.date) < min ? moisDe(j.date) : min), courant),
-    [journees, courant],
-  );
+    if (jour && !setMoisPilote) setMoisLocal(moisBorne(jour));
+  }, [jour, setMoisPilote]);
+  const mois = moisPilote ?? moisLocal;
+  const setMois = setMoisPilote ?? setMoisLocal;
+  const premier = premierMois(journees.map((j) => j.date));
   const jours = joursDuMois(mois);
   const duMois = journees.filter((j) => moisDe(j.date) === mois && j.date <= today());
   const minutes = duMois.reduce((s, j) => s + totalActivite(j), 0);
@@ -37,14 +40,7 @@ export function ActiviteMensuelle({ journees, profil, action, jour }: {
         <h2>Sport et pas</h2>
         {action}
       </div>
-      <div className="navigation-mois">
-        <button className="btn-rond petit" onClick={() => setMois(decaler(mois, -1))} disabled={mois <= premier} aria-label="Mois précédent"><IcGauche /></button>
-        <div className="centre">
-          <div className="mois-titre">{nomMois(mois)}</div>
-          {mois !== courant && <button className="btn lien petit-texte" onClick={() => setMois(courant)}>Revenir au mois en cours</button>}
-        </div>
-        <button className="btn-rond petit" onClick={() => setMois(decaler(mois, 1))} disabled={mois >= courant} aria-label="Mois suivant"><IcDroite /></button>
-      </div>
+      <NavigationMois mois={mois} setMois={setMois} premier={premier} />
       <div className="resume-mois">
         <span><b>{minutes}</b> min de sport</span>
         <span><b>{actifs}</b> jour{actifs > 1 ? 's' : ''} actif{actifs > 1 ? 's' : ''}</span>
