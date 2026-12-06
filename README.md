@@ -8,18 +8,31 @@ Application de **suivi du poids, des menus et du sport**, reprise du classeur Li
 
 | Plateforme | Fichier | Lien |
 |---|---|---|
-| Windows | `WeightSuite-x.y.z-win-x64.exe` | [Release `pc-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/pc-latest) |
-| macOS (M1/M2/M3…) | `WeightSuite-x.y.z-mac-arm64.dmg` | [Release `pc-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/pc-latest) |
-| macOS (Intel) | `WeightSuite-x.y.z-mac-x64.dmg` | [Release `pc-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/pc-latest) |
+| Windows | `WeightSuite-x.y.z-win-x64.exe` | [Dernière version](https://github.com/TheDEMON78/weightsuite/releases/latest) |
+| macOS (M1/M2/M3…) | `WeightSuite-x.y.z-mac-arm64.dmg` | [Dernière version](https://github.com/TheDEMON78/weightsuite/releases/latest) |
+| macOS (Intel) | `WeightSuite-x.y.z-mac-x64.dmg` | [Dernière version](https://github.com/TheDEMON78/weightsuite/releases/latest) |
 | Android | `WeightSuite-x.y.z.apk` | [Release `mobile-latest`](https://github.com/TheDEMON78/weightsuite/releases/tag/mobile-latest) |
 
 ### Installation
 
 - **Windows** : lancez le `.exe`. Si SmartScreen bloque : *Informations complémentaires* → *Exécuter quand même*.
-- **macOS** : ouvrez le `.dmg` et glissez WeightSuite dans *Applications*. L'application n'est pas signée :
-  au premier lancement, **clic droit → Ouvrir** (ou *Réglages système → Confidentialité et sécurité → Ouvrir quand même*).
+  Ensuite, les mises à jour sont **automatiques** (téléchargées en arrière-plan, installées au redémarrage).
+- **macOS** (sans Terminal) :
+  1. Ouvrez le `.dmg` et **glissez WeightSuite dans Applications**.
+  2. Lancez WeightSuite depuis Applications.
+  3. Si macOS bloque l'ouverture : *Réglages Système* → *Confidentialité et sécurité* → tout en bas,
+     **« Ouvrir quand même »** (une seule fois).
+
+  Ensuite, les mises à jour sont **automatiques** : WeightSuite propose d'installer la nouvelle version et redémarre.
+- Sur PC et Mac, menu **Aide → Rechercher des mises à jour…** pour vérifier à la demande.
 - **Android** : ouvrez le lien depuis le téléphone, téléchargez l'APK et autorisez l'installation depuis cette source.
   Les nouvelles versions s'installent par-dessus l'ancienne sans perte de données.
+
+**Dépannage macOS** (seulement si « Ouvrir quand même » n'apparaît pas ou si l'appli est dite « endommagée ») :
+
+```bash
+xattr -cr /Applications/WeightSuite.app
+```
 
 ## Fonctionnalités
 
