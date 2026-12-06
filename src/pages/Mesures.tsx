@@ -57,7 +57,7 @@ export function Mesures({ d, repo }: { d: Donnees; repo: Repo }) {
           <label>Masse (kg)<input inputMode="decimal" placeholder="100" value={f.masse} onChange={(e) => setF({ ...f, masse: e.target.value })} /></label>
           <label>Tour de taille (cm)<input inputMode="decimal" placeholder="100" value={f.tour} onChange={(e) => setF({ ...f, tour: e.target.value })} /></label>
         </div>
-        <label>Remarques<input placeholder="Photos, autres mensurations, traitement…" value={f.remarque} onChange={(e) => setF({ ...f, remarque: e.target.value })} /></label>
+        <label>Remarques<input placeholder="Autres mensurations, traitement, ressenti…" value={f.remarque} onChange={(e) => setF({ ...f, remarque: e.target.value })} /></label>
         <div className="actions">
           {edition && <button type="button" className="btn secondaire danger" onClick={() => supprimer(edition)}>Supprimer</button>}
           {edition && <button type="button" className="btn secondaire" onClick={() => (setEdition(null), setF(vide()))}>Annuler</button>}
