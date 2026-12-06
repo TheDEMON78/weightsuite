@@ -29,7 +29,7 @@ export function couleursParDefaut(): Record<CleCouleur, string> {
   const c = lireCouleurs();
   return {
     masse: c.accent, tourTaille: c.accent2, objectif: c.obj, pas: c.fort,
-    score: c.accent, fc: c.accent2, profond: '#3b5bdb', paradoxal: '#9b6cd8', leger: '#8fc1ea',
+    score: c.accent, fc: c.accent2, profond: '#3b5bdb', paradoxal: '#9b6cd8', leger: '#9aa3ab', eveil: '#f0a04b',
   };
 }
 
@@ -322,24 +322,26 @@ export function GraphiqueSommeil({ dates, nuits, profil }: { dates: string[]; nu
   const parDate = new Map(nuits.map((n) => [n.date, n]));
   const lignes = dates.map((d) => parDate.get(d));
   const h = (min?: number) => (min === undefined ? null : Math.round((min / 60) * 100) / 100);
+  // Sommeil léger = durée de la nuit − profond − paradoxal − éveil (calculé, d'où le gris)
   const leger = (n?: Nuit) =>
-    n?.duree === undefined ? null : h(Math.max(0, n.duree - (n.profond ?? 0) - (n.paradoxal ?? 0)));
+    n?.duree === undefined ? null : h(Math.max(0, n.duree - (n.profond ?? 0) - (n.paradoxal ?? 0) - (n.eveil ?? 0)));
   const barre = (label: string, couleur: string, data: (number | null)[]) => ({
     type: 'bar' as const, label, data, backgroundColor: couleur, borderRadius: arrondiEmpile,
     borderSkipped: false, maxBarThickness: 22, stack: 'nuit', yAxisID: 'y', order: 1,
   });
-  const ligne = (label: string, couleur: string, data: (number | null)[]) => ({
+  const ligne = (label: string, couleur: string, data: (number | null)[], axe: 'yScore' | 'yFc') => ({
     type: 'line' as const, label, data, borderColor: couleur, backgroundColor: couleur, borderWidth: 2,
-    pointRadius: etroit ? 0 : 2, tension: 0.35, spanGaps: true, yAxisID: 'y2', order: 0,
+    pointRadius: etroit ? 0 : 2, tension: 0.35, spanGaps: true, yAxisID: axe, order: 0,
   });
   const data: ChartData<'bar' | 'line'> = {
     labels: dates,
     datasets: [
-      ligne('Score', couleur(profil, 'score'), lignes.map((n) => n?.score ?? null)),
-      ligne('Fréquence cardiaque', couleur(profil, 'fc'), lignes.map((n) => n?.fc ?? null)),
+      ligne('Score', couleur(profil, 'score'), lignes.map((n) => n?.score ?? null), 'yScore'),
+      ligne('Fréquence cardiaque', couleur(profil, 'fc'), lignes.map((n) => n?.fc ?? null), 'yFc'),
       barre('Profond', couleur(profil, 'profond'), lignes.map((n) => h(n?.profond))),
       barre('Paradoxal', couleur(profil, 'paradoxal'), lignes.map((n) => h(n?.paradoxal))),
-      barre('Léger et autres', couleur(profil, 'leger'), lignes.map(leger)),
+      barre('Léger (calculé)', couleur(profil, 'leger'), lignes.map(leger)),
+      barre('Éveil', couleur(profil, 'eveil'), lignes.map((n) => h(n?.eveil))),
     ],
   };
   const b = baseOptions(c, etroit);
@@ -373,7 +375,13 @@ export function GraphiqueSommeil({ dates, nuits, profil }: { dates: string[]; nu
         border: { color: c.bordure },
       },
       y: { stacked: true, beginAtZero: true, ticks: { color: c.texte, callback: (v) => `${v} h` }, grid: { color: c.grille }, border: { display: false } },
-      y2: { display: !etroit, position: 'right', beginAtZero: true, suggestedMax: 100, ticks: { color: c.texte }, grid: { display: false }, border: { display: false } },
+      // Score sur 0–100 : axe masqué (valeur visible dans l'infobulle)
+      yScore: { display: false, min: 0, max: 100 },
+      // Fréquence cardiaque : axe fixe de 40 à 90 bpm
+      yFc: {
+        display: !etroit, position: 'right', min: 40, max: 90,
+        ticks: { color: c.texte, stepSize: 10, callback: (v) => `${v} bpm` }, grid: { display: false }, border: { display: false },
+      },
     },
   };
   return (

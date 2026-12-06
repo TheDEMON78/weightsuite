@@ -49,7 +49,8 @@ export const COURBES = [
   { cle: 'fc', label: 'Fréquence cardiaque', groupe: 'Sommeil' },
   { cle: 'profond', label: 'Sommeil profond', groupe: 'Sommeil' },
   { cle: 'paradoxal', label: 'Sommeil paradoxal', groupe: 'Sommeil' },
-  { cle: 'leger', label: 'Léger et autres', groupe: 'Sommeil' },
+  { cle: 'leger', label: 'Sommeil léger (calculé)', groupe: 'Sommeil' },
+  { cle: 'eveil', label: 'Éveil nocturne', groupe: 'Sommeil' },
 ] as const;
 export type CleCouleur = (typeof COURBES)[number]['cle'];
 
