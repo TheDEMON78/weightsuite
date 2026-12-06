@@ -94,13 +94,21 @@ users/{uid}/meta/profil            taille, dates de référence, objectifs, acti
 
 | Branche | Contenu | Build automatique (GitHub Actions) |
 |---|---|---|
-| `main` | Cette présentation | — |
+| `main` | Cette présentation + site `site/` (politique de confidentialité) | Firebase Hosting → https://weightsuite.web.app |
 | `pc` | Application (React + TypeScript + Firebase) + emballage **Electron** | `.exe` Windows et `.dmg` macOS → release `pc-latest` |
-| `mobile` | Même application + emballage **Capacitor** | `.apk` Android → release `mobile-latest` |
+| `mobile` | Même application + emballage **Capacitor** | `.apk` (+ `.aab`) Android → release `mobile-latest`, et envoi sur **Google Play** |
 
 - Chaque **push** sur `pc` ou `mobile` déclenche la compilation et remplace la release correspondante.
 - Les deux branches partagent le même code d'application (`src/`) ; une évolution de l'interface est appliquée aux deux.
 - **Numéro de version** : `0.1.N`, où **N = nombre de commits** de la branche (sur Android, `versionCode = N`).
+
+### Google Play
+
+- Package : **`com.bloopstudio.weightsuite`**.
+- Textes de la fiche, captures (données fictives) et réponses au questionnaire « Sécurité des données » : `play/FICHE.md` sur la branche `mobile`.
+- Secrets GitHub utilisés : `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (clé d'importation) et `PLAY_SERVICE_ACCOUNT_JSON` (compte de service Google Cloud invité dans la Play Console, qui publie aussi le site sur Firebase Hosting).
+- Variables facultatives : `PLAY_TRACK` (`internal` par défaut, `alpha` = test fermé, `production`) et `PLAY_STATUS` (`completed` par défaut).
+- Politique de confidentialité : https://weightsuite.web.app/confidentialite.html — suppression du compte : dans l'appli (Réglages) ou https://weightsuite.web.app/confidentialite.html#suppression.
 
 ### Développement
 
@@ -111,7 +119,7 @@ npm run dev              # application dans le navigateur : http://localhost:517
 ```
 
 - Branche `pc` : `npm run electron` (fenêtre de bureau), `npm run dist:win` / `dist:mac` / `dist:linux` (installeurs).
-- Branche `mobile` : `npm run android:apk` (nécessite le SDK Android et Java 17+).
+- Branche `mobile` : `npm run android:apk` (nécessite Node 24, le SDK Android et Java 21).
 
 ### Technologies
 

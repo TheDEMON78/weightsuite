@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeightSuite — Politique de confidentialité</title>
+<link rel="icon" href="icon.svg">
+<style>
+  :root { --bg: #f4f6f3; --surface: #fff; --text: #1b2421; --muted: #5d6b66; --accent: #2f6f5e; --border: #dfe5e1; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111715; --surface: #18201d; --text: #e7ece9; --muted: #9aa8a2; --accent: #6fc2a6; --border: #2a3531; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  header img { width: 56px; height: 56px; }
+  h1 { font-size: 1.6rem; margin: 0; line-height: 1.2; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px 20px 16px; margin-top: 16px; }
+  .muted { color: var(--muted); }
+  a { color: var(--accent); }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="">
+    <div>
+      <h1>Politique de confidentialité</h1>
+      <div class="muted">WeightSuite · BloopStudio · mise à jour le 6 décembre 2026</div>
+    </div>
+  </header>
+
+  <p>WeightSuite est une application de suivi personnel (poids, menus, sport, sommeil) éditée par <b>BloopStudio</b>.
+  Cette page explique quelles données sont traitées, pourquoi, et comment les supprimer.</p>
+
+  <section>
+    <h2>Données traitées</h2>
+    <ul>
+      <li><b>Adresse e-mail et mot de passe</b>, uniquement si vous créez un compte. Le mot de passe est géré par Firebase Authentication (Google) : BloopStudio n'y a jamais accès.</li>
+      <li><b>Les données que vous saisissez</b> : pesées, tour de taille, remarques, menus, eau, activités sportives, nombre de pas, données de sommeil (durée, score, phases, fréquence cardiaque) et vos réglages.</li>
+    </ul>
+    <p>L'application ne collecte <b>aucune</b> donnée de localisation, de contacts, d'identifiant publicitaire ni de mesure d'audience, et ne contient <b>aucune publicité</b>.</p>
+  </section>
+
+  <section>
+    <h2>Utilisation et stockage</h2>
+    <ul>
+      <li><b>Sans compte</b> (« Utiliser sans compte ») : les données restent uniquement sur votre appareil.</li>
+      <li><b>Avec un compte</b> : les données sont stockées dans Google Firebase (Cloud Firestore) afin d'être synchronisées entre vos appareils. Elles sont chiffrées pendant leur transfert (HTTPS) et seul votre compte peut les lire.</li>
+      <li>Elles servent uniquement à faire fonctionner l'application. Elles ne sont <b>ni vendues, ni partagées</b> avec des tiers, ni utilisées à des fins publicitaires. Google intervient seulement comme hébergeur (sous-traitant).</li>
+    </ul>
+  </section>
+
+  <section id="suppression">
+    <h2>Suppression du compte et des données</h2>
+    <ul>
+      <li><b>Dans l'application</b> : Réglages → Compte et synchronisation → <b>Supprimer mon compte</b>, puis confirmez avec votre mot de passe. Toutes vos données et votre compte sont effacés immédiatement et définitivement.</li>
+      <li><b>Sans l'application</b> : écrivez à BloopStudio à l'adresse e-mail indiquée sur la fiche Google Play de WeightSuite, depuis l'adresse de votre compte. La suppression est faite sous 30 jours.</li>
+      <li>Vous pouvez aussi supprimer une saisie à tout moment, et exporter vos données (Réglages → Exporter en CSV).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Vos droits</h2>
+    <p>Conformément au RGPD, vous pouvez accéder à vos données, les corriger, les exporter ou les faire effacer (voir ci-dessus).
+    Pour toute question, contactez BloopStudio à l'adresse e-mail indiquée sur la fiche Google Play de l'application.
+    Vous pouvez également saisir la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).</p>
+    <p class="muted">WeightSuite est un outil de suivi personnel et ne remplace pas l'avis d'un professionnel de santé. L'application n'est pas destinée aux enfants de moins de 13 ans.</p>
+  </section>
+</main>
+</body>
+</html>

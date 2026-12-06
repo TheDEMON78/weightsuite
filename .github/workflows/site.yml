@@ -1,0 +1,33 @@
+name: Site (politique de confidentialité)
+
+# Publie le dossier site/ sur Firebase Hosting : https://weightsuite.web.app
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'firebase.json', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      AVEC_COMPTE: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        if: env.AVEC_COMPTE == 'true'
+        with:
+          node-version: 22
+      - name: Déployer sur Firebase Hosting
+        if: env.AVEC_COMPTE == 'true'
+        env:
+          COMPTE_SERVICE: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PROJET: ${{ vars.VITE_FIREBASE_PROJECT_ID || secrets.VITE_FIREBASE_PROJECT_ID }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/compte.json"
+          printf '%s' "$COMPTE_SERVICE" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx -y firebase-tools@13 deploy --only hosting --project "$PROJET" --non-interactive
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
+      - name: Secret manquant
+        if: env.AVEC_COMPTE != 'true'
+        run: echo "::notice::Ajoutez le secret PLAY_SERVICE_ACCOUNT_JSON (voir README) pour publier le site."
