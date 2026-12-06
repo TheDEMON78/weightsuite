@@ -46,3 +46,10 @@ npm run build
   sur le Play Store, il faudrait une clé privée stockée dans les secrets GitHub.
 - Construire en local (SDK Android + Java 17 ou 21) : `npm run android:apk`.
 - Les exports CSV passent par la feuille de partage Android.
+
+## Google Play
+
+- Package : `com.bloopstudio.weightsuite` — fiche, captures et questionnaire « Sécurité des données » dans [`play/FICHE.md`](play/FICHE.md).
+- À chaque push, la CI produit aussi un **`.aab`** signé avec la clé d'importation Play (secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`) et l'envoie sur Google Play si le secret `PLAY_SERVICE_ACCOUNT_JSON` existe.
+- Piste et statut réglables dans *Settings → Secrets and variables → Actions → Variables* : `PLAY_TRACK` (`internal` par défaut, ou `alpha` = test fermé, `beta`, `production`) et `PLAY_STATUS` (`completed` par défaut, `draft` tant que l'appli n'a jamais été publiée).
+- L'APK de la release GitHub reste signé avec la clé du dépôt (mise à jour par-dessus les versions déjà installées).
