@@ -89,5 +89,5 @@ jobs:
           releaseFiles: WeightSuite-*.aab
           releaseName: v${{ env.VERSION }}
           # Piste et statut modifiables dans Settings → Variables (PLAY_TRACK, PLAY_STATUS).
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
