@@ -107,7 +107,7 @@ users/{uid}/meta/profil            taille, dates de référence, objectifs, acti
 - Package : **`com.bloopstudio.weightsuite`**.
 - Textes de la fiche, captures (données fictives) et réponses au questionnaire « Sécurité des données » : `play/FICHE.md` sur la branche `mobile`.
 - Secrets GitHub utilisés : `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (clé d'importation) et `PLAY_SERVICE_ACCOUNT_JSON` (compte de service Google Cloud invité dans la Play Console, qui publie aussi le site sur Firebase Hosting).
-- Variables facultatives : `PLAY_TRACK` (`internal` par défaut, `alpha` = test fermé, `production`) et `PLAY_STATUS` (`completed` par défaut).
+- Variables facultatives : `PLAY_TRACK` (`alpha` = test fermé par défaut, `internal`, `production`) et `PLAY_STATUS` (`completed` par défaut).
 - Politique de confidentialité : https://weightsuite.web.app/confidentialite.html — suppression du compte : dans l'appli (Réglages) ou https://weightsuite.web.app/confidentialite.html#suppression.
 
 ### Développement
