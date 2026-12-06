@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fmtCourt, fmtJour, today } from '../lib/dates';
 import { num, parseNombre } from '../lib/format';
-import { decalerMois, joursDuMois, moisDe, nomMois } from '../lib/mois';
+import { joursDuMois, moisDe, nomMois } from '../lib/mois';
 import type { Repo } from '../lib/repo';
 import { dureeChamp, fmtDuree, importerSommeil, parseDuree } from '../lib/sommeil';
 
@@ -10,7 +10,8 @@ const court = dureeChamp;
 import type { Nuit } from '../lib/types';
 import type { Donnees } from '../lib/useDonnees';
 import { GraphiqueSommeil } from '../components/Graphiques';
-import { IcCroix, IcDroite, IcGauche, IcImporter, IcLune } from '../components/Icones';
+import { NavigationMois } from '../components/NavigationMois';
+import { IcCroix, IcImporter, IcLune } from '../components/Icones';
 import { toast } from '../components/Toast';
 
 interface Formulaire { date: string; fc: string; duree: string; score: string; profond: string; paradoxal: string; eveil: string }
@@ -145,14 +146,7 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
       </form>
 
       <div className="carte">
-        <div className="navigation-mois">
-          <button className="btn-rond petit" onClick={() => setMois(decalerMois(mois, -1))} disabled={mois <= premier} aria-label="Mois précédent"><IcGauche /></button>
-          <div className="centre">
-            <div className="mois-titre">{nomMois(mois)}</div>
-            {mois !== courant && <button className="btn lien petit-texte" onClick={() => setMois(courant)}>Revenir au mois en cours</button>}
-          </div>
-          <button className="btn-rond petit" onClick={() => setMois(decalerMois(mois, 1))} disabled={mois >= courant} aria-label="Mois suivant"><IcDroite /></button>
-        </div>
+        <NavigationMois mois={mois} setMois={setMois} premier={premier} />
         <div className="moyennes-mois">
           <div><span>Durée moyenne de sommeil sur le mois</span><b>{dureeMoy !== undefined ? dureeChamp(dureeMoy) : '—'}</b></div>
           <div><span>Score moyen</span><b>{scoreMoy !== undefined ? num(scoreMoy, 0) : '—'}</b></div>
