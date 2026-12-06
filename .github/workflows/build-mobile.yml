@@ -81,7 +81,9 @@ jobs:
             --title "Android — v$VERSION" \
             --notes "APK Android construit depuis ${{ github.sha }}. Ouvrez ce lien depuis le téléphone, téléchargez l'APK et autorisez l'installation depuis cette source."
       - name: Envoyer sur Google Play
+        id: play
         if: env.AVEC_CLE_PLAY == 'true' && env.AVEC_COMPTE_PLAY == 'true'
+        continue-on-error: true
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -91,3 +93,15 @@ jobs:
           # Piste et statut modifiables dans Settings → Variables (PLAY_TRACK, PLAY_STATUS).
           track: ${{ vars.PLAY_TRACK || 'alpha' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
+      # Tant que l'appli n'a pas passé son premier examen, Google n'accepte que des brouillons :
+      # on renvoie alors la version en brouillon (à valider dans la Play Console).
+      - name: Envoyer sur Google Play (brouillon)
+        if: steps.play.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.bloopstudio.weightsuite
+          releaseFiles: WeightSuite-*.aab
+          releaseName: v${{ env.VERSION }}
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          status: draft
