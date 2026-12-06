@@ -153,11 +153,11 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
           </div>
           <button className="btn-rond petit" onClick={() => setMois(decalerMois(mois, 1))} disabled={mois >= courant} aria-label="Mois suivant"><IcDroite /></button>
         </div>
-        <div className="resume-mois">
-          <span><b>{fmtDuree(dureeMoy) || '—'}</b> par nuit</span>
-          <span>score <b>{scoreMoy !== undefined ? num(scoreMoy, 0) : '—'}</b></span>
-          <span><b>{fmtDuree(profondMoy) || '—'}</b> de profond</span>
-          <span><b>{fcMoy !== undefined ? num(fcMoy, 0) : '—'}</b> bpm</span>
+        <div className="moyennes-mois">
+          <div><span>Durée moyenne de sommeil sur le mois</span><b>{dureeMoy !== undefined ? dureeChamp(dureeMoy) : '—'}</b></div>
+          <div><span>Score moyen</span><b>{scoreMoy !== undefined ? num(scoreMoy, 0) : '—'}</b></div>
+          <div><span>Sommeil profond moyen</span><b>{profondMoy !== undefined ? dureeChamp(profondMoy) : '—'}</b></div>
+          <div><span>FC moyenne du mois</span><b>{fcMoy !== undefined ? `${num(fcMoy, 0)} bpm` : '—'}</b></div>
         </div>
         {duMois.length ? (
           <GraphiqueSommeil dates={joursDuMois(mois)} nuits={duMois} profil={d.profil} />

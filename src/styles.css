@@ -255,6 +255,14 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 @media (max-width: 1060px) { .grille-champs.grille-sommeil { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .grille-champs.grille-sommeil { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grille-sommeil label:first-child { grid-column: 1 / -1; } }
 
+/* Moyennes du mois (Sommeil) */
+.moyennes-mois { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.moyennes-mois > div { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px;
+  text-align: center; background: var(--surface-2); border-radius: var(--radius-s); padding: 10px 8px; }
+.moyennes-mois span { font-size: 0.78rem; color: var(--muted); line-height: 1.25; }
+.moyennes-mois b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .moyennes-mois { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* Couleurs des courbes (Réglages) */
 .groupe-couleurs { display: flex; flex-direction: column; gap: 6px; }
 .grille-couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
@@ -337,10 +345,10 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 .tableau { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
 /* Titres sur deux lignes et contenus centrés : colonnes plus équilibrées */
 .tableau th {
-  text-align: center; vertical-align: bottom; font-weight: 650; color: var(--muted); font-size: 0.74rem;
-  text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.25; padding: 8px 6px; border-bottom: 1px solid var(--border);
+  text-align: center; vertical-align: bottom; font-weight: 650; color: var(--muted); font-size: 0.8rem;
+  line-height: 1.25; padding: 8px 6px; border-bottom: 1px solid var(--border);
 }
-.tableau th small { font-size: 0.95em; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.tableau th small { font-size: 0.95em; font-weight: 500; }
 .tableau td { padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tableau tbody tr { cursor: pointer; transition: background 0.1s; }
 .tableau tbody tr:hover { background: var(--surface-2); }
@@ -357,7 +365,7 @@ input[type='color'] { width: 44px; padding: 3px; height: 40px; flex: none; curso
 @media (max-width: 760px) {
   .tableau-defilant { margin: 0 -10px; padding: 0 4px; }
   .tableau { font-size: 0.8rem; }
-  .tableau th { font-size: 0.64rem; padding: 6px 2px; letter-spacing: 0.01em; }
+  .tableau th { font-size: 0.7rem; padding: 6px 2px; }
   .tableau td { padding: 8px 2px; }
   .tableau .col-remarque, .tableau .col-suppr { display: none; }
   .tableau tr.a-remarque td { border-bottom: 0; padding-bottom: 2px; }
