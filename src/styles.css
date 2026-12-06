@@ -146,9 +146,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px; }
 .hero-valeur span { font-size: 1.3rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
 .hero-variations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.variation { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 12px 14px; min-width: 0; }
+.variation { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 12px 14px; min-width: 0; text-align: center; }
 .variation-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
-.variation-valeur { display: flex; align-items: center; gap: 4px; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.variation-valeur { display: flex; align-items: center; gap: 4px; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; justify-content: center; }
 .variation-valeur.bon { color: var(--bon); }
 .variation-valeur.mauvais { color: var(--mauvais); }
 .variation-detail { font-size: 0.75rem; color: var(--muted); }
@@ -158,9 +158,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px; }
 @media (max-width: 560px) {
   .hero-valeur { font-size: 2.7rem; }
   .hero-variations { grid-template-columns: 1fr; gap: 8px; }
-  .variation { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; }
-  .variation-valeur { font-size: 1.15rem; margin: 0; order: 2; }
-  .variation-detail { width: 100%; order: 3; }
+  .variation { padding: 10px 12px; }
+  .variation-valeur { font-size: 1.15rem; }
 }
 
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
