@@ -122,6 +122,22 @@ class GardeGraphique extends Component<{ children: ReactNode }, { erreur: boolea
   }
 }
 
+/**
+ * Axe vertical à graduations compactes sur téléphone : nombres seuls, unité en titre,
+ * couleur de la courbe associée (pour savoir quel axe lit quelle courbe).
+ */
+function axe(couleurTexte: string, unite: string, etroit: boolean, position: 'left' | 'right', extra: Record<string, unknown> = {}) {
+  const { ticks, ...reste } = extra as { ticks?: Record<string, unknown> };
+  return {
+    position,
+    title: { display: etroit, text: unite, color: couleurTexte, font: { size: 10 } },
+    ticks: { color: couleurTexte, font: { size: etroit ? 10 : 12 }, maxTicksLimit: etroit ? 6 : 11, callback: (v: string | number) => (etroit ? `${v}` : `${v} ${unite}`), ...ticks },
+    grid: { display: false },
+    border: { display: false },
+    ...reste,
+  };
+}
+
 function baseOptions(c: ReturnType<typeof lireCouleurs>, etroit: boolean) {
   return {
     responsive: true,
@@ -222,8 +238,9 @@ export function GraphiquePoids({ mesures, profil }: { mesures: MesureCalculee[];
         grid: { display: false },
         border: { color: c.bordure },
       },
-      y: { position: 'left', ticks: { color: c.texte, callback: (v) => `${v} kg` }, grid: { color: c.grille }, border: { display: false } },
-      y2: { display: aTour && !etroit, position: 'right', ticks: { color: c.texte, callback: (v) => `${v} cm` }, grid: { display: false }, border: { display: false } },
+      y: { ...axe(c.texte, 'kg', etroit, 'left'), grid: { color: c.grille } },
+      y2: { ...axe(ct, 'cm', etroit, 'right'), display: aTour },
+
     },
   };
   return (
@@ -305,8 +322,8 @@ export function GraphiqueActivite({ dates, journees, profil }: { dates: string[]
         grid: { display: false },
         border: { color: c.bordure },
       },
-      y: { stacked: true, beginAtZero: true, ticks: { color: c.texte, callback: (v) => `${v} min` }, grid: { color: c.grille }, border: { display: false } },
-      y2: { display: !etroit, position: 'right', beginAtZero: true, ticks: { color: c.texte }, grid: { display: false }, border: { display: false } },
+      y: { ...axe(c.texte, 'min', etroit, 'left'), stacked: true, beginAtZero: true, grid: { color: c.grille } },
+      y2: axe(couleur(profil, 'pas'), 'pas', etroit, 'right', { beginAtZero: true }),
     },
   };
   return (
@@ -374,14 +391,10 @@ export function GraphiqueSommeil({ dates, nuits, profil }: { dates: string[]; nu
         grid: { display: false },
         border: { color: c.bordure },
       },
-      y: { stacked: true, beginAtZero: true, ticks: { color: c.texte, callback: (v) => `${v} h` }, grid: { color: c.grille }, border: { display: false } },
-      // Score sur 0–100 : axe masqué (valeur visible dans l'infobulle)
-      yScore: { display: false, min: 0, max: 100 },
-      // Fréquence cardiaque : axe fixe de 40 à 90 bpm
-      yFc: {
-        display: !etroit, position: 'right', min: 40, max: 90,
-        ticks: { color: c.texte, stepSize: 10, callback: (v) => `${v} bpm` }, grid: { display: false }, border: { display: false },
-      },
+      y: { ...axe(c.texte, 'h', etroit, 'left'), stacked: true, beginAtZero: true, grid: { color: c.grille } },
+      // Deux axes à droite, chacun de la couleur de sa courbe : score (0–100) et fréquence cardiaque (40–90 bpm).
+      yScore: axe(couleur(profil, 'score'), 'score', etroit, 'right', { min: 0, max: 100, ticks: { stepSize: 20, callback: (v: string | number) => `${v}` } }),
+      yFc: axe(couleur(profil, 'fc'), 'bpm', etroit, 'right', { min: 40, max: 90, ticks: { stepSize: 10 } }),
     },
   };
   return (
