@@ -130,8 +130,16 @@ function axe(couleurTexte: string, unite: string, etroit: boolean, position: 'le
   const { ticks, ...reste } = extra as { ticks?: Record<string, unknown> };
   return {
     position,
-    title: { display: etroit, text: unite, color: couleurTexte, font: { size: 10 } },
-    ticks: { color: couleurTexte, font: { size: etroit ? 10 : 12 }, maxTicksLimit: etroit ? 6 : 11, callback: (v: string | number) => (etroit ? `${v}` : `${v} ${unite}`), ...ticks },
+    // Sur téléphone, les axes de droite restent compacts : pas de titre (la couleur indique la courbe), graduations serrées.
+    title: { display: etroit && position === 'left', text: unite, color: couleurTexte, font: { size: 10 } },
+    ticks: {
+      color: couleurTexte,
+      font: { size: etroit ? (position === 'right' ? 9 : 10) : 12 },
+      padding: etroit ? 2 : 3,
+      maxTicksLimit: etroit ? 6 : 11,
+      callback: (v: string | number) => (etroit ? `${v}` : `${v} ${unite}`),
+      ...ticks,
+    },
     grid: { display: false },
     border: { display: false },
     ...reste,
