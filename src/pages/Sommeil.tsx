@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { fmtCourt, fmtJour, today } from '../lib/dates';
 import { num, parseNombre } from '../lib/format';
 import { joursDuMois, moisDe, nomMois } from '../lib/mois';
@@ -14,8 +14,8 @@ import { NavigationMois } from '../components/NavigationMois';
 import { IcCroix, IcImporter, IcLune } from '../components/Icones';
 import { toast } from '../components/Toast';
 
-interface Formulaire { date: string; fc: string; duree: string; score: string; profond: string; paradoxal: string; eveil: string }
-const vide = (date = today()): Formulaire => ({ date, fc: '', duree: '', score: '', profond: '', paradoxal: '', eveil: '' });
+interface Formulaire { date: string; fc: string; duree: string; score: string; profond: string; paradoxal: string; eveil: string; commentaire: string }
+const vide = (date = today()): Formulaire => ({ date, fc: '', duree: '', score: '', profond: '', paradoxal: '', eveil: '', commentaire: '' });
 const versFormulaire = (n: Nuit): Formulaire => ({
   date: n.date,
   fc: n.fc !== undefined ? String(n.fc) : '',
@@ -24,6 +24,7 @@ const versFormulaire = (n: Nuit): Formulaire => ({
   profond: dureeChamp(n.profond),
   paradoxal: dureeChamp(n.paradoxal),
   eveil: dureeChamp(n.eveil),
+  commentaire: n.commentaire ?? '',
 });
 const moyenne = (l: (number | undefined)[]) => {
   const v = l.filter((x): x is number => x !== undefined);
@@ -66,6 +67,7 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
       duree: parseDuree(f.duree, true), profond: parseDuree(f.profond), paradoxal: parseDuree(f.paradoxal), eveil: parseDuree(f.eveil),
     };
     for (const [k, v] of Object.entries(valeurs)) if (v !== undefined) (n as unknown as Record<string, number>)[k] = v;
+    if (f.commentaire.trim()) n.commentaire = f.commentaire.trim();
     if (Object.keys(n).length <= 2) return toast('Renseignez au moins une valeur');
     await repo.ecrire('sommeil', n);
     setModifie(false);
@@ -91,13 +93,18 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
   };
   const confirmerImport = async () => {
     if (!imp) return;
-    await repo.ecrireLot('sommeil', imp.nuits);
+    // L'import remplace les nuits aux mêmes dates : on conserve le commentaire déjà saisi.
+    await repo.ecrireLot('sommeil', imp.nuits.map((n) => {
+      const c = parDate.get(n.date)?.commentaire;
+      return c && !n.commentaire ? { ...n, commentaire: c } : n;
+    }));
     const derniere = [...imp.nuits].sort((a, b) => b.date.localeCompare(a.date))[0];
     if (derniere) setMois(moisDe(derniere.date) > courant ? courant : moisDe(derniere.date));
     toast(`${imp.nuits.length} nuit${imp.nuits.length > 1 ? 's' : ''} importée${imp.nuits.length > 1 ? 's' : ''}`);
     setImp(null);
   };
 
+  const ouvrir = (date: string) => (changer('date', date), window.scrollTo({ top: 0, behavior: 'smooth' }));
   const premier = d.nuits.reduce((min, n) => (moisDe(n.date) < min ? moisDe(n.date) : min), courant);
   const duMois = d.nuits.filter((n) => moisDe(n.date) === mois).sort((a, b) => b.date.localeCompare(a.date));
   const dureeMoy = moyenne(duMois.map((n) => n.duree));
@@ -137,6 +144,7 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
           {champ('profond', 'Sommeil profond', '1h00')}
           {champ('paradoxal', 'Sommeil paradoxal', '1h30')}
           {champ('eveil', 'Éveil nocturne', '20 min')}
+          <label className="champ-commentaire">Commentaire<input placeholder="Ex. : réveil à 5 h pour un train, enfant malade…" value={f.commentaire} onChange={(e) => changer('commentaire', e.target.value)} /></label>
         </div>
         <p className="muted petit-texte">Durées au format 7h30, 07:30 ou en minutes (45).</p>
         <div className="actions">
@@ -173,12 +181,14 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
                 <th><span className="entete-long">Sommeil<br /><small>profond</small></span><span className="entete-court">Profond</span></th>
                 <th><span className="entete-long">Sommeil<br /><small>paradoxal</small></span><span className="entete-court">Paradox.</span></th>
                 <th><span className="entete-long">Éveil<br /><small>nocturne</small></span><span className="entete-court">Éveil</span></th>
+                <th className="col-remarque">Commentaire</th>
                 <th className="col-suppr"></th>
               </tr>
             </thead>
             <tbody>
               {duMois.map((n) => (
-                <tr key={n.id} onClick={() => (changer('date', n.date), window.scrollTo({ top: 0, behavior: 'smooth' }))}>
+                <Fragment key={n.id}>
+                <tr className={n.commentaire ? 'a-remarque' : ''} onClick={() => ouvrir(n.date)}>
                   <td className="nowrap">{fmtCourt(n.date).slice(0, 5)}</td>
                   <td>{num(n.fc, 0)}</td>
                   <td className="fort">{court(n.duree)}</td>
@@ -186,10 +196,18 @@ export function Sommeil({ d, repo }: { d: Donnees; repo: Repo }) {
                   <td>{court(n.profond)}</td>
                   <td>{court(n.paradoxal)}</td>
                   <td>{court(n.eveil)}</td>
+                  <td className="remarque col-remarque">{n.commentaire}</td>
                   <td className="col-suppr">
                     <button className="btn-icone" title="Supprimer" onClick={(e) => (e.stopPropagation(), supprimer(n.date))}><IcCroix width={16} height={16} /></button>
                   </td>
                 </tr>
+                {/* Sur téléphone, le commentaire passe sous la ligne. */}
+                {n.commentaire && (
+                  <tr className="ligne-remarque" onClick={() => ouvrir(n.date)}>
+                    <td colSpan={7}>{n.commentaire}</td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>

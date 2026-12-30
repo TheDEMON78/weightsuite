@@ -55,9 +55,9 @@ export function csvSommeil(nuits: Nuit[]): string {
   const triees = [...nuits].sort((a, b) => a.date.localeCompare(b.date));
   return [
     ligne(['Date', 'Fréquence cardiaque moyenne (bpm)', 'Durée de la nuit', 'Score de sommeil', 'Sommeil profond',
-      'Sommeil paradoxal', 'Éveil nocturne']),
+      'Sommeil paradoxal', 'Éveil nocturne', 'Commentaire']),
     ...triees.map((n) =>
-      ligne([fmtCourt(n.date), n.fc, dureeChamp(n.duree), n.score, dureeChamp(n.profond), dureeChamp(n.paradoxal), dureeChamp(n.eveil)]),
+      ligne([fmtCourt(n.date), n.fc, dureeChamp(n.duree), n.score, dureeChamp(n.profond), dureeChamp(n.paradoxal), dureeChamp(n.eveil), n.commentaire]),
     ),
   ].join('\r\n');
 }

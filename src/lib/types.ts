@@ -18,6 +18,7 @@ export interface Nuit {
   profond?: number; // sommeil profond
   paradoxal?: number; // sommeil paradoxal
   eveil?: number; // éveil nocturne
+  commentaire?: string; // explication libre (ex. réveil tôt), propre à la nuit
   updatedAt?: number;
 }
 
